@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { STATUSES } from "@/lib/constants";
 import { listIssues, lookups } from "@/lib/queries";
 
-export const metadata = { title: "All tickets" };
+export const metadata = { title: "All tasks" };
 
 export default async function IssuesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -18,7 +18,7 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-[1240px] pb-16">
-      <PageHeader title="All tickets" sub={<><span className="font-semibold text-ink-2 tabular-nums">{issues.length}</span> tickets{sp.q ? <> matching “{sp.q}”</> : null}</>}>
+      <PageHeader title="All tasks" sub={<><span className="font-semibold text-ink-2 tabular-nums">{issues.length}</span> tasks{sp.q ? <> matching “{sp.q}”</> : null}</>}>
         <NewTicketButton />
       </PageHeader>
       <div className="px-8 pb-4">
@@ -26,7 +26,7 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
       </div>
       <div className="px-8">
         {groups.length === 0 ? (
-          <Empty title="No tickets match">Try clearing a filter, or create the first ticket with <kbd className="kbd">C</kbd>.</Empty>
+          <Empty title="No tasks match">Try clearing a filter, or create the first task with <kbd className="kbd">C</kbd>.</Empty>
         ) : (
           <div className="card overflow-hidden">
             {groups.map((g) => (

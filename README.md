@@ -1,6 +1,6 @@
 # Teamboard · CompUp
 
-Internal ticket tracker for the CompUp tech team: who's working on what, which environment it's on (Local → Dev → Demo → Prod), which client it's for (or Generic), and when it's due. Daily standup updates flow in from the meeting through Claude.
+Internal task tracker for the CompUp tech team: who's working on what, which environment it's on (Local → Dev → Demo → Prod), which client it's for (or Generic), and when it's due. Daily standup updates flow in from the meeting through Claude.
 
 ## Database: Supabase
 
@@ -54,9 +54,9 @@ The **Continue with Google** button appears once these are set. Who can get in:
 | **In the app** | Standup → *Import from meeting*: paste the transcript, review what Claude extracted, apply. |
 | **Automated** | After the call, `POST /api/standup` with `Authorization: Bearer $TEAMBOARD_API_KEY` and `{"transcript": "...", "meetingTitle": "Daily standup"}`. |
 | **Structured** | Post `{"payload": {...}}` (same shape as `StandupPayload` in `lib/standup.ts`) to skip extraction. `"dryRun": true` previews. |
-| **Read** | `GET /api/issues?assignee=email` lists open tickets for a meeting assistant. |
+| **Read** | `GET /api/issues?assignee=email` lists open tasks for a meeting assistant. |
 
-Claude matches speakers to teammates and updates to existing tickets. Applying it posts each person's standup, changes status, environment, deadline and client where these were stated, adds the quote as a comment, and creates tickets for new work. Meeting imports never overwrite what someone typed by hand; they fill gaps or append.
+Claude matches speakers to teammates and updates to existing tasks. Applying it posts each person's standup, changes status, environment, deadline and client where these were stated, adds the quote as a comment, and creates tasks for new work. Meeting imports never overwrite what someone typed by hand; they fill gaps or append.
 
 ## Theme
 
@@ -76,10 +76,10 @@ Keyboard: `C` or `⌘K` quick capture · `/` search · `B` board · `S` standup.
 
 ## Quick capture
 
-Press `C` (or `⌘K`) anywhere and type one line. The shorthand is highlighted as you type, `Tab` completes names, `⇧↵` creates and keeps the box open for the next one, and `⌘↵` creates and opens the ticket.
+Press `C` (or `⌘K`) anywhere and type one line. The shorthand is highlighted as you type, `Tab` completes names, `⇧↵` creates and keeps the box open for the next one, and `⌘↵` creates and opens the task.
 
 ```
-fix(api): okta callback @rahul #globex ~dev !high >doing due:fri 3pt -- 500s after the SSO redirect
+fix(api): okta callback @rahul #globex ~dev !p1 >doing due:fri 3pt -- 500s after the SSO redirect
 ```
 
 | Token | Means |
@@ -88,7 +88,7 @@ fix(api): okta callback @rahul #globex ~dev !high >doing due:fri 3pt -- 500s aft
 | `@name` / `@me` | assignee |
 | `#client` / `#generic` | client |
 | `~local` `~dev` `~demo` `~prod` | environment |
-| `!urgent` `!high` `!med` `!low` (or `!!!`) | priority |
+| `!p0` `!p1` `!p2` `!p3` (or `!urgent` `!high` `!med` `!low`) | priority |
 | `>todo` `>doing` `>review` `>blocked` `>done` | status |
 | `due:today` `due:tmr` `due:fri` `due:+3d` `due:2026-12-24` | deadline |
 | `3pt` | story points |

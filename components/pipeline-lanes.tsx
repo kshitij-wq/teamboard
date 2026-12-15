@@ -4,13 +4,13 @@ import type { IssueRow } from "@/lib/queries";
 import { Avatar, cx } from "./ui";
 
 const LANES = [
-  { id: "local", label: "Local", dot: "bg-ink-4", glow: "from-white/[0.04]", text: "text-ink-2", bar: "bg-ink-4" },
-  { id: "dev", label: "Dev", dot: "bg-info-dot", glow: "from-info-dot/[0.10]", text: "text-info-dot", bar: "bg-info-dot" },
-  { id: "demo", label: "Demo", dot: "bg-sun", glow: "from-sun/[0.10]", text: "text-sun", bar: "bg-sun" },
-  { id: "production", label: "Prod", dot: "bg-ok-dot", glow: "from-ok-dot/[0.10]", text: "text-ok-dot", bar: "bg-ok-dot" },
+  { id: "local", label: "Local", hint: "on a developer’s machine", dot: "bg-ink-4", glow: "from-white/[0.04]", text: "text-ink-2", bar: "bg-ink-4" },
+  { id: "dev", label: "Dev", hint: "on the shared dev server", dot: "bg-info-dot", glow: "from-info-dot/[0.10]", text: "text-info-dot", bar: "bg-info-dot" },
+  { id: "demo", label: "Demo", hint: "ready to show clients", dot: "bg-sun", glow: "from-sun/[0.10]", text: "text-sun", bar: "bg-sun" },
+  { id: "production", label: "Prod", hint: "live for customers", dot: "bg-ok-dot", glow: "from-ok-dot/[0.10]", text: "text-ok-dot", bar: "bg-ok-dot" },
 ] as const;
 
-/** Signature view: where every live ticket sits on the road from laptop to production. */
+/** Signature view: where every live task sits on the road from laptop to production. */
 export function PipelineLanes({ issues }: { issues: IssueRow[] }) {
   const live = issues.filter((i) => i.status !== "backlog");
   const total = Math.max(1, live.length);
@@ -26,11 +26,12 @@ export function PipelineLanes({ issues }: { issues: IssueRow[] }) {
                 <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-3">
                   <span className={cx("size-1.5 rounded-full", lane.dot)} /> {String(idx + 1).padStart(2, "0")} · {lane.label}
                 </p>
+                <p className="mt-0.5 text-[11.5px] text-ink-4">{lane.hint}</p>
                 <p className={cx("mt-1 font-mono text-[34px] font-medium leading-none tabular-nums", items.length ? lane.text : "text-ink-4")}>
                   {items.length}
                 </p>
               </div>
-              <Link href={`/issues?env=${lane.id}`} className="grid size-8 place-items-center rounded-lg text-ink-4 transition-colors hover:bg-hover hover:text-ink" aria-label={`All tickets on ${lane.label}`}>
+              <Link href={`/issues?env=${lane.id}`} className="grid size-8 place-items-center rounded-lg text-ink-4 transition-colors hover:bg-hover hover:text-ink" aria-label={`All tasks on ${lane.label}`}>
                 <ArrowUpRight size={16} />
               </Link>
             </header>

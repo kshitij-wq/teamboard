@@ -39,7 +39,7 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
             <h2 className="flex items-center gap-2 type-h6 text-ink">
               <Sparkles size={18} className="text-ai" /> Import from meeting
             </h2>
-            <p className="mt-1 type-body3 text-ink-3">Paste the standup transcript or notes. Claude matches people and tickets. Nothing is saved until you review it.</p>
+            <p className="mt-1 type-body3 text-ink-3">Paste the standup transcript or notes. Claude matches people and tasks. Nothing is saved until you review it.</p>
           </div>
           <button onClick={() => setOpen(false)} className="btn-ghost px-2 btn-sm">Close</button>
         </header>
@@ -49,7 +49,7 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
             <div className="space-y-4">
               <div className="rounded-xl bg-ok-soft p-4 text-ok">
                 <p className="flex items-center gap-2 font-bold"><Check size={18} strokeWidth={2.5} /> Standup applied</p>
-                <p className="mt-1 type-body3">{result.standups} updates posted · {result.updated.length} tickets updated · {result.created.length} tickets created</p>
+                <p className="mt-1 type-body3">{result.standups} updates posted · {result.updated.length} tasks updated · {result.created.length} tasks created</p>
               </div>
               {[["Updated", result.updated], ["Created", result.created]].map(([t, keys]) =>
                 (keys as string[]).length ? (

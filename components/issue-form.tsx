@@ -38,7 +38,7 @@ export function IssueForm({ lookups, meId, defaults }: { lookups: Lookups; meId:
         {state?.error && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 type-subtitle2 text-bad">{state.error}</p>}
         <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
           <button type="button" onClick={() => history.back()} className="btn-ghost">Cancel</button>
-          <button className="btn-primary" disabled={pending}>{pending ? "Creating…" : "Create ticket"}</button>
+          <button className="btn-primary" disabled={pending}>{pending ? "Creating…" : "Create task"}</button>
         </div>
       </div>
 

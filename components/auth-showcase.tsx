@@ -73,10 +73,10 @@ export function AuthShowcase() {
             <br />Skip the status meeting.
           </h1>
           <p className="mt-5 max-w-md type-body2 leading-relaxed text-white/55">
-            Every ticket, front end and back end: who’s on it, which environment it’s on, which client it’s for. Claude fills it in from standup.
+            Every task, front end and back end: who’s on it, which environment it’s on, which client it’s for. Claude fills it in from standup.
           </p>
 
-          {/* one ticket, two services */}
+          {/* one task, two services */}
           <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             <div className="flex items-center justify-between font-mono type-caption text-white/50">
               <span className="flex items-center gap-2"><GitBranch size={13} /> CMP-14 · payroll-export</span>
@@ -113,7 +113,7 @@ export function AuthShowcase() {
               ))}
               <li className="tb-line flex items-center gap-3 text-white/40" style={{ animationDelay: "2200ms" }}>
                 <span className="tabular-nums">10:06</span>
-                <span>claude: 4 tickets updated</span>
+                <span>claude: 4 tasks updated</span>
                 <span className="tb-caret inline-block h-3.5 w-[7px] bg-accent" />
               </li>
             </ul>
@@ -121,7 +121,7 @@ export function AuthShowcase() {
         </div>
 
         <div className="flex items-center gap-5 font-mono type-caption text-white/40">
-          <span><kbd className="rounded border border-white/15 px-1.5 text-white/60">C</kbd> new ticket</span>
+          <span><kbd className="rounded border border-white/15 px-1.5 text-white/60">C</kbd> new task</span>
           <span><kbd className="rounded border border-white/15 px-1.5 text-white/60">B</kbd> board</span>
           <span><kbd className="rounded border border-white/15 px-1.5 text-white/60">/</kbd> search</span>
         </div>

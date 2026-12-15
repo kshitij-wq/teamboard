@@ -10,7 +10,7 @@ export function CaptureBar() {
     >
       <span className="font-mono text-[17px] text-accent">›</span>
       <span className="min-w-0 flex-1 truncate font-mono text-[14px] text-ink-4">
-        <span className="text-ink-3 group-hover:text-ink-2">what are you shipping?</span>
+        <span className="text-ink-3 group-hover:text-ink-2">add a task…</span>
         <span className="hidden sm:inline">
           {"   "}<span className="text-ok-dot/70">feat:</span> payroll export <span className="text-signal-light/70">@priya</span> <span className="text-accent/70">#acme</span> <span className="text-info-dot/70">~dev</span> <span className="text-sun/70">due:fri</span>
         </span>

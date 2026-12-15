@@ -56,7 +56,7 @@ export default async function Home() {
   const blocked = mine.filter((i) => i.status === "blocked").length;
   const summary =
     mine.length === 0
-      ? "Your queue is empty. Pick something up, or press C to capture a new ticket."
+      ? "Your queue is empty. Pick something up from the board, or press C to add a task."
       : `${doing ? `${plural(doing, "thing")} in flight` : "Nothing in flight yet"}${review ? `, ${review} waiting on review` : ""}${blocked ? `, and ${blocked} blocked` : ", nothing blocked"}.`;
 
   const now = new Date();
@@ -81,8 +81,8 @@ export default async function Home() {
           <dl className="flex gap-3">
             {[
               { k: "standup streak", v: days, unit: days === 1 ? "day" : "days", icon: "🔥", cls: days ? "text-sun" : "text-ink-4" },
-              { k: "shipped this week", v: shipped, unit: "team", icon: "🚀", cls: shipped ? "text-ok-dot" : "text-ink-4" },
-              { k: "due in 7 days", v: dueSoon, unit: "tickets", icon: "⏳", cls: dueSoon ? "text-accent" : "text-ink-4" },
+              { k: "done this week", v: shipped, unit: "by the team", icon: "🚀", cls: shipped ? "text-ok-dot" : "text-ink-4" },
+              { k: "due in 7 days", v: dueSoon, unit: "tasks", icon: "⏳", cls: dueSoon ? "text-accent" : "text-ink-4" },
             ].map((s) => (
               <div key={s.k} className="min-w-[132px] rounded-2xl bg-paper/80 px-4 py-3 shadow-card backdrop-blur">
                 <dt className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-4"><span aria-hidden>{s.icon}</span>{s.k}</dt>
@@ -100,7 +100,7 @@ export default async function Home() {
         <section className="mt-10">
           <div className="mb-3 flex items-baseline justify-between">
             <h2 className="display text-[28px] text-ink">The pipeline</h2>
-            <p className="font-mono text-[11px] text-ink-4">local → dev → demo → prod</p>
+            <p className="text-[13px] text-ink-4">Where every task is right now, from someone’s laptop to live for clients</p>
           </div>
           <PipelineLanes issues={all} />
         </section>
@@ -108,7 +108,7 @@ export default async function Home() {
         <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
           <section>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="display text-[28px] text-ink">Your queue</h2>
+              <h2 className="display text-[28px] text-ink">Your tasks</h2>
               <Link href="/board?assignee=me" className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-4 hover:text-accent">
                 open board <ArrowUpRight size={12} />
               </Link>
@@ -117,7 +117,7 @@ export default async function Home() {
               {mine.length === 0 ? (
                 <div className="px-6 py-14 text-center">
                   <p className="display text-[26px] text-ink-2">Inbox zero.</p>
-                  <p className="mt-1 text-[13px] text-ink-4">Press <kbd className="kbd">C</kbd> to capture something, or grab a ticket from the board.</p>
+                  <p className="mt-1 text-[13px] text-ink-4">Press <kbd className="kbd">C</kbd> to capture something, or grab a task from the board.</p>
                 </div>
               ) : (
                 <ul className="divide-y divide-line-soft">

@@ -15,7 +15,7 @@ export function ShipLog({ entries }: { entries: Entry[] }) {
     <div className="overflow-hidden rounded-2xl bg-paper shadow-card">
       <div className="flex items-center gap-2 border-b border-line-soft px-4 py-2.5">
         <span className="flex gap-1.5"><i className="size-2.5 rounded-full bg-white/10" /><i className="size-2.5 rounded-full bg-white/10" /><i className="size-2.5 rounded-full bg-white/10" /></span>
-        <span className="ml-1 font-mono text-[11px] text-ink-4">ship.log</span>
+        <span className="ml-1 text-[13px] font-medium text-ink-2">Team activity</span>
         <span className="ml-auto flex items-center gap-1.5 font-mono text-[11px] text-ink-4"><span className="size-1.5 animate-pulse rounded-full bg-ok-dot" /> live</span>
       </div>
       {entries.length === 0 ? (
@@ -26,7 +26,7 @@ export function ShipLog({ entries }: { entries: Entry[] }) {
             const who = e.source === "standup" ? "claude" : (e.userName ?? "someone").split(" ")[0].toLowerCase();
             const done = e.detail?.includes("→ Done");
             const blocked = e.detail?.includes("→ Blocked");
-            const verb = e.action === "created" ? "+ new" : done ? "✓ shipped" : blocked ? "✕ blocked" : "~";
+            const verb = e.action === "created" ? "+ new" : done ? "✓ done" : blocked ? "✕ blocked" : "~";
             const verbCls = e.action === "created" ? "text-accent" : done ? "text-ok-dot" : blocked ? "text-bad-light" : "text-ink-4";
             return (
               <li key={e.id}>

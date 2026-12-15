@@ -15,10 +15,10 @@ export const ENVIRONMENTS = [
 ] as const;
 
 export const PRIORITIES = [
-  { id: "urgent", label: "Urgent" },
-  { id: "high", label: "High" },
-  { id: "medium", label: "Medium" },
-  { id: "low", label: "Low" },
+  { id: "urgent", label: "P0 · Urgent" },
+  { id: "high", label: "P1 · High" },
+  { id: "medium", label: "P2 · Medium" },
+  { id: "low", label: "P3 · Low" },
 ] as const;
 
 export const TYPES = [

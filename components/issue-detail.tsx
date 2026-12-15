@@ -110,7 +110,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
                   </span>
                   <span>
                     <span className="font-semibold text-ink-2">{t.source === "standup" ? "Standup" : t.userName ?? "Someone"}</span>{" "}
-                    {t.action === "created" ? "created this ticket" : t.detail}
+                    {t.action === "created" ? "created this task" : t.detail}
                     <span className="ml-2 text-ink-4">{timeAgo(t.createdAt)}</span>
                   </span>
                 </li>

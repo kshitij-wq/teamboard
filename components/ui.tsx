@@ -59,18 +59,19 @@ export function StatusPill({ status }: { status: string }) {
   );
 }
 
-/** Signal-strength bars: reads at a glance without color dependence. */
+/** Priority as the P0–P3 tags engineers already use. Urgent/high stand out; medium/low stay quiet. */
+const PRIO_TAG: Record<string, { tag: string; cls: string }> = {
+  urgent: { tag: "P0", cls: "bg-bad-soft text-bad-light ring-1 ring-bad/40" },
+  high: { tag: "P1", cls: "bg-orange-soft text-orange-light" },
+  medium: { tag: "P2", cls: "bg-white/[0.05] text-ink-3" },
+  low: { tag: "P3", cls: "bg-transparent text-ink-4 ring-1 ring-line" },
+};
 export function PriorityIcon({ priority, withLabel }: { priority: string; withLabel?: boolean }) {
-  const level = { urgent: 4, high: 3, medium: 2, low: 1 }[priority] ?? 2;
-  const color = priority === "urgent" ? "bg-bad" : priority === "high" ? "bg-orange" : priority === "medium" ? "bg-warn-dot" : "bg-ink-4";
+  const p = PRIO_TAG[priority] ?? PRIO_TAG.medium;
   return (
     <span className="inline-flex items-center gap-1.5" title={`${label(PRIORITIES, priority)} priority`}>
-      <span className="inline-flex h-3.5 items-end gap-[2px]" aria-hidden>
-        {[1, 2, 3, 4].map((n) => (
-          <span key={n} className={cx("w-[3px] rounded-[1px]", n <= level ? color : "bg-ink-4/30")} style={{ height: 3 + n * 2.5 }} />
-        ))}
-      </span>
-      {withLabel ? <span className="text-ink-2">{label(PRIORITIES, priority)}</span> : <span className="sr-only">{label(PRIORITIES, priority)}</span>}
+      <span className={cx("inline-flex h-[18px] min-w-[26px] items-center justify-center rounded px-1 font-mono text-[10.5px] font-semibold", p.cls)}>{p.tag}</span>
+      {withLabel ? <span className="text-ink-2">{label(PRIORITIES, priority)}</span> : <span className="sr-only">{label(PRIORITIES, priority)} priority</span>}
     </span>
   );
 }

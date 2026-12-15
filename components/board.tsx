@@ -59,7 +59,7 @@ function Column({ id, label, items }: { id: string; label: string; items: IssueR
         <StatusDot status={id} />
         <h2 className="text-[13px] font-medium text-ink-2">{label}</h2>
         <span className="font-mono text-[11px] text-ink-4 tabular-nums">{items.length}{points > 0 && ` · ${points}pt`}</span>
-        <button onClick={() => openCapture(PRESET[id] ?? "")} className="ml-auto grid size-7 place-items-center rounded-md text-ink-4 transition-colors hover:bg-hover hover:text-ink" aria-label={`New ticket in ${label}`}>
+        <button onClick={() => openCapture(PRESET[id] ?? "")} className="ml-auto grid size-7 place-items-center rounded-md text-ink-4 transition-colors hover:bg-hover hover:text-ink" aria-label={`New task in ${label}`}>
           <Plus size={15} strokeWidth={2} />
         </button>
       </header>

@@ -34,7 +34,7 @@ export default async function SettingsPage() {
     <div className="mx-auto max-w-[1100px] pb-16">
       <PageHeader title="Settings" sub="Projects, clients, teammates and the standup integration." />
       <div className="px-8">
-        <Section title="Projects" sub="Each project has its own ticket keys, like CMP-12.">
+        <Section title="Projects" sub="Each project has its own task keys, like CMP-12.">
           <div className="card divide-y divide-line-soft">
             {l.projects.map((p) => (
               <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
@@ -51,7 +51,7 @@ export default async function SettingsPage() {
           </MiniForm>
         </Section>
 
-        <Section title="Clients" sub="Tag tickets with the client they’re for. Untagged tickets are Generic.">
+        <Section title="Clients" sub="Tag tasks with the client they’re for. Untagged tasks are Generic.">
           <div className="flex flex-wrap gap-2">
             <ClientChip />
             {l.clients.map((c) => <ClientChip key={c.id} name={c.name} />)}
@@ -95,12 +95,12 @@ export default async function SettingsPage() {
                 TEAMBOARD_API_KEY {apiKeySet ? "set" : "missing"}
               </span>
             </div>
-            <p>After the call, send the transcript to the standup endpoint. Teamboard asks Claude to match each speaker to a teammate and each update to a ticket, then posts standups, moves statuses and environments, and creates tickets for new work.</p>
+            <p>After the call, send the transcript to the standup endpoint. Teamboard asks Claude to match each speaker to a teammate and each update to a task, then posts standups, moves statuses and environments, and creates tasks for new work.</p>
             <pre className="overflow-x-auto rounded-lg bg-black p-4 border border-line type-caption tracking-[0.01em] leading-relaxed text-signal-700">{`curl -X POST ${origin}/api/standup \\
   -H "Authorization: Bearer $TEAMBOARD_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"meetingTitle":"Daily standup","transcript":"<full transcript>"}'`}</pre>
-            <p>Already have structured notes? Post <code className="rounded bg-hover px-1">{`{"payload": {...}}`}</code> instead of a transcript to skip extraction. Add <code className="rounded bg-hover px-1">{`"dryRun": true`}</code> to preview without saving. <code className="rounded bg-hover px-1">GET /api/issues</code> lists open tickets, so a meeting assistant can see what everyone owns before the call starts.</p>
+            <p>Already have structured notes? Post <code className="rounded bg-hover px-1">{`{"payload": {...}}`}</code> instead of a transcript to skip extraction. Add <code className="rounded bg-hover px-1">{`"dryRun": true`}</code> to preview without saving. <code className="rounded bg-hover px-1">GET /api/issues</code> lists open tasks, so a meeting assistant can see what everyone owns before the call starts.</p>
           </div>
         </Section>
 

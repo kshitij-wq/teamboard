@@ -7,7 +7,7 @@
  *   @name    assignee (first name or email prefix, @me)
  *   #client  client (#generic for none)
  *   ~env     ~local ~dev ~demo ~prod
- *   !prio    !urgent !high !med !low   (or !!! / !!)
+ *   !prio    !p0 !p1 !p2 !p3  or  !urgent !high !med !low  (or !!! / !!)
  *   >status  >backlog >todo >doing >review >blocked >done
  *   due:     due:today due:tmr due:fri due:+3d due:2026-12-24
  *   3pt      story points (or pts:3)
@@ -105,7 +105,7 @@ export function parseQuick(input: string, l: QuickLookups): Parsed {
       out.chips.push({ kind: "env", label: ENV_LABEL[out.environment], ok: true });
     } else if (/^!{1,3}$/.test(tok) || (tok.startsWith("!") && PRIO[lower.slice(1)])) {
       out.priority = tok === "!!!" ? "urgent" : tok === "!!" ? "high" : tok === "!" ? "high" : PRIO[lower.slice(1)];
-      out.chips.push({ kind: "priority", label: out.priority, ok: true });
+      out.chips.push({ kind: "priority", label: ({ urgent: "P0 urgent", high: "P1 high", medium: "P2 medium", low: "P3 low" } as Record<string, string>)[out.priority!], ok: true });
     } else if (tok.startsWith(">") && STATUS[lower.slice(1)]) {
       out.status = STATUS[lower.slice(1)];
       out.chips.push({ kind: "status", label: STATUS_LABEL[out.status], ok: true });

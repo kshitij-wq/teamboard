@@ -17,7 +17,7 @@ type Props = {
 const NAV = [
   { href: "/", label: "My work", icon: House, exact: true },
   { href: "/board", label: "Board", icon: KanbanSquare },
-  { href: "/issues", label: "All tickets", icon: ListTodo },
+  { href: "/issues", label: "All tasks", icon: ListTodo },
   { href: "/standup", label: "Standup", icon: MessagesSquare },
 ];
 
@@ -51,7 +51,7 @@ export function Sidebar({ me, projects, counts }: Props) {
 
       <div className="space-y-2 px-3">
         <button onClick={() => openCapture()} className="btn-accent w-full justify-between normal-case">
-          <span className="inline-flex items-center gap-1.5"><Plus size={16} strokeWidth={2.5} /> New ticket</span>
+          <span className="inline-flex items-center gap-1.5"><Plus size={16} strokeWidth={2.5} /> New task</span>
           <kbd className="rounded bg-black/15 px-1.5 font-mono text-[11px]">C</kbd>
         </button>
         <form action="/issues" className="relative">
@@ -103,7 +103,7 @@ export function Sidebar({ me, projects, counts }: Props) {
         </div>
         {counts.blocked > 0 && (
           <Link href="/issues?status=blocked" className="mt-4 flex items-center gap-2 rounded-lg bg-bad/[0.18] px-2.5 py-2 type-body6 text-bad-light transition-colors duration-150 hover:bg-bad/25">
-            <span className="size-2 rounded-full bg-bad" /> {counts.blocked} blocked {counts.blocked === 1 ? "ticket" : "tickets"}
+            <span className="size-2 rounded-full bg-bad" /> {counts.blocked} blocked {counts.blocked === 1 ? "task" : "tasks"}
           </Link>
         )}
       </div>

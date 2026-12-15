@@ -110,7 +110,7 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
     if (w.startsWith("#")) return f([{ insert: "#generic", label: "Generic", hint: "no specific client" }, ...lookups.clients.map((c) => ({ insert: "#" + c.name.toLowerCase().replace(/[^a-z0-9]+/g, ""), label: c.name }))]);
     if (w.startsWith("~")) return f([["local", "Local"], ["dev", "Dev"], ["demo", "Demo"], ["prod", "Production"]].map(([k, l]) => ({ insert: "~" + k, label: l, hint: "environment" })));
     if (w.startsWith(">")) return f([["todo", "To do"], ["doing", "In progress"], ["review", "In review"], ["blocked", "Blocked"], ["done", "Done"], ["backlog", "Backlog"]].map(([k, l]) => ({ insert: ">" + k, label: l, hint: "status" })));
-    if (w.startsWith("!") && q) return f([["urgent", "Urgent"], ["high", "High"], ["med", "Medium"], ["low", "Low"]].map(([k, l]) => ({ insert: "!" + k, label: l, hint: "priority" })));
+    if (w.startsWith("!") && q) return f([["p0", "P0 · Urgent"], ["p1", "P1 · High"], ["p2", "P2 · Medium"], ["p3", "P3 · Low"], ["urgent", "P0 · Urgent"], ["high", "P1 · High"], ["med", "P2 · Medium"], ["low", "P3 · Low"]].map(([k, l]) => ({ insert: "!" + k, label: l, hint: "priority" })));
     if (w.startsWith("due:")) return f([["today", "Today"], ["tmr", "Tomorrow"], ["fri", "This Friday"], ["+1w", "In a week"]].map(([k, l]) => ({ insert: "due:" + k, label: l, hint: "deadline" })));
     if (w.startsWith("/")) return f(lookups.projects.map((p) => ({ insert: "/" + p.key.toLowerCase(), label: `${p.key} · ${p.name}`, hint: "project" })));
     return [];
@@ -180,7 +180,7 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
             className="w-full max-w-[720px] overflow-hidden rounded-2xl bg-paper shadow-pop animate-[pop_160ms_cubic-bezier(0.2,0,0,1)]"
           >
             <div className="flex items-center justify-between border-b border-line-soft px-5 py-2.5 font-mono text-[11px] text-ink-4">
-              <span>new ticket <span className="text-ink-3">→</span> <span className="text-ink-2">{project?.key ?? "—"}</span></span>
+              <span>new task <span className="text-ink-3">→</span> <span className="text-ink-2">{project?.key ?? "—"}</span></span>
               {made.length > 0 && (
                 <span className="flex items-center gap-1.5 text-ok-dot">
                   ✓ {made.map((k) => <Link key={k} href={`/issues/${k}`} onClick={() => setOpen(false)} className="hover:underline">{k}</Link>)}
@@ -203,9 +203,10 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
                   onClick={(e) => sync(e.currentTarget)}
                   onScroll={(e) => setScroll(e.currentTarget.scrollLeft)}
                   onSelect={(e) => sync(e.currentTarget)}
+                  autoFocus
                   spellCheck={false}
                   autoComplete="off"
-                  aria-label="Describe the ticket"
+                  aria-label="Describe the task"
                   className="absolute inset-0 w-full bg-transparent font-mono text-[17px] leading-9 text-transparent caret-accent outline-none selection:bg-accent-soft selection:text-transparent"
                 />
               </div>
@@ -256,8 +257,9 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line-soft bg-well px-5 py-3 font-mono text-[11px] text-ink-4">
-              <span><span className="text-signal-light">@who</span> <span className="text-accent">#client</span> <span className="text-info-dot">~env</span> <span className="text-bad-light">!prio</span> <span className="text-violet-ink">&gt;status</span> <span className="text-sun">due:fri</span> <span className="text-ok-ink">3pt</span> <span className="text-ink-3">-- notes</span></span>
+              <span><span className="text-signal-light">@who</span> <span className="text-accent">#client</span> <span className="text-info-dot">~env</span> <span className="text-bad-light">!p1</span> <span className="text-violet-ink">&gt;status</span> <span className="text-sun">due:fri</span> <span className="text-ok-ink">3pt</span> <span className="text-ink-3">-- notes</span></span>
               <span className="ml-auto flex items-center gap-3">
+                <Link href="/issues/new" onClick={() => setOpen(false)} className="text-ink-3 underline decoration-dotted underline-offset-4 hover:text-ink">full form</Link>
                 <span><kbd className="kbd">tab</kbd> complete</span>
                 <span><kbd className="kbd">⇧↵</kbd> add another</span>
                 <span className="flex items-center gap-1"><kbd className="kbd inline-flex items-center"><CornerDownLeft size={10} /></kbd> {pending ? "creating…" : "create"}</span>
