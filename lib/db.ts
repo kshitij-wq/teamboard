@@ -3,6 +3,9 @@ import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "./schema";
 import { databaseUrl, DatabaseUnavailable } from "./config";
 
+/** Bump when DDL changes; the DDL then runs once on the next request instead of on every cold start. */
+export const SCHEMA_VERSION = "2";
+
 export const DDL = `
 CREATE SCHEMA IF NOT EXISTS teamboard;
 CREATE TABLE IF NOT EXISTS teamboard.users (
@@ -39,6 +42,12 @@ CREATE INDEX IF NOT EXISTS idx_issues_status ON teamboard.issues(status);
 CREATE INDEX IF NOT EXISTS idx_issues_assignee ON teamboard.issues(assignee_id);
 CREATE INDEX IF NOT EXISTS idx_activity_issue ON teamboard.activity(issue_id);
 CREATE INDEX IF NOT EXISTS idx_activity_created ON teamboard.activity(created_at);
+-- v2: Google sign-in
+ALTER TABLE teamboard.users ADD COLUMN IF NOT EXISTS google_sub TEXT UNIQUE;
+ALTER TABLE teamboard.users ALTER COLUMN password_hash DROP NOT NULL;
+CREATE TABLE IF NOT EXISTS teamboard.meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+INSERT INTO teamboard.meta (key, value) VALUES ('schema', '${SCHEMA_VERSION}')
+  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 `;
 
 export type DB = PostgresJsDatabase<typeof schema>;
@@ -65,7 +74,12 @@ export async function ready(): Promise<DB> {
     g.__db = drizzle(g.__pg, { schema });
   }
   if (!g.__dbReady) {
-    g.__dbReady = g.__pg.unsafe(DDL).then(() => undefined);
+    const pg = g.__pg;
+    g.__dbReady = (async () => {
+      // One cheap query on cold start; the full DDL only when the schema is missing or outdated.
+      const [row] = await pg`SELECT value FROM teamboard.meta WHERE key = 'schema'`.catch(() => [] as { value: string }[]);
+      if (row?.value !== SCHEMA_VERSION) await pg.unsafe(DDL);
+    })();
     g.__dbReady.catch(() => { g.__dbReady = undefined; });
   }
   try {

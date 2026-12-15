@@ -26,7 +26,8 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const password = String(fd.get("password") ?? "");
   const db = await ready();
   const [u] = await db.select().from(users).where(eq(users.email, email));
-  if (!u || !(await bcrypt.compare(password, u.passwordHash))) return { error: "That email and password don’t match." };
+  if (u && !u.passwordHash) return { error: "This account signs in with Google. Use “Continue with Google” above." };
+  if (!u || !u.passwordHash || !(await bcrypt.compare(password, u.passwordHash))) return { error: "That email and password don’t match." };
   await startSession(u.id);
   redirect("/");
 }
@@ -220,7 +221,8 @@ export async function changePassword(_: FormState, fd: FormData): Promise<FormSt
   const me = await requireUser();
   const current = String(fd.get("current") ?? "");
   const next = String(fd.get("next") ?? "");
-  if (!(await bcrypt.compare(current, me.passwordHash))) return { error: "Current password is wrong." };
+  // Google-only accounts have no password yet and can set one without the current-password check.
+  if (me.passwordHash && !(await bcrypt.compare(current, me.passwordHash))) return { error: "Current password is wrong." };
   if (next.length < 8) return { error: "New password needs 8+ characters." };
   const db = await ready();
   await db.update(users).set({ passwordHash: await bcrypt.hash(next, 10) }).where(eq(users.id, me.id));

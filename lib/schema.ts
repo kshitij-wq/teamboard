@@ -7,7 +7,8 @@ export const users = tb.table("users", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
+  passwordHash: text("password_hash"), // null for Google-only accounts
+  googleSub: text("google_sub").unique(),
   role: text("role", { enum: ["admin", "member"] }).notNull().default("member"),
   title: text("title"),
   createdAt: text("created_at").notNull(),

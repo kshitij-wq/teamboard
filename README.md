@@ -30,8 +30,22 @@ In Vercel → Project → Settings → Environment Variables, set:
 | `ALLOWED_EMAIL_DOMAIN` | optional, e.g. `compup.io` |
 | `ANTHROPIC_API_KEY` | optional, enables standup transcript import |
 | `TEAMBOARD_API_KEY` | optional, token for `/api/standup` and `/api/issues` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_URL` | optional, enables Continue with Google |
+
+**Keep Vercel and Supabase in the same region.** Every page makes several database queries, so a cross-ocean hop (for example Vercel in Washington DC and Supabase in Mumbai) makes saving feel slow. Set the region in Vercel → Project → Settings → Functions → Function Region to match your Supabase project's region.
 
 Redeploy after changing variables. If something is missing, the app shows a setup screen saying exactly what.
+
+## Sign in with Google
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create an **OAuth client ID** of type **Web application**.
+2. Add the **Authorized redirect URI** `https://<your-domain>/api/auth/google/callback`, plus `http://localhost:3000/api/auth/google/callback` for local dev.
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `APP_URL` (your site URL) in Vercel and redeploy.
+
+The **Continue with Google** button appears once these are set. Who can get in:
+- A Google account whose email matches an existing account signs straight in (the accounts are linked).
+- A new `@ALLOWED_EMAIL_DOMAIN` account is created automatically. The first person ever becomes admin.
+- Anyone else is turned away until an admin adds them in Settings.
 
 ## Standup integration
 
