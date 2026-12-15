@@ -53,3 +53,12 @@
 
 @keyframes slidein { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+
+/* sign-in showcase motion (disabled by the reduced-motion rule above) */
+@keyframes tb-travel { 0% { left: 0.5rem; opacity: 0; } 8% { opacity: 1; } 60% { left: calc(66% - 0.25rem); opacity: 1; } 75%, 100% { left: calc(66% - 0.25rem); opacity: 0; } }
+.tb-travel { animation: tb-travel 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@keyframes tb-line { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tb-line { opacity: 0; animation: tb-line 400ms ease-out forwards; }
+@keyframes tb-caret { 50% { opacity: 0; } }
+.tb-caret { animation: tb-caret 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .tb-line { opacity: 1; } }
