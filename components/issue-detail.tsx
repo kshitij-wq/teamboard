@@ -88,7 +88,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
               t.kind === "comment" ? (
                 <li key={`c${t.id}`} className="relative flex gap-3">
                   {t.source === "standup" ? (
-                    <span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-[#F3EEFF] text-[#5B3FD9] ring-4 ring-canvas"><Sparkles size={12} strokeWidth={2.25} /></span>
+                    <span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-ai-soft text-ai ring-4 ring-canvas"><Sparkles size={12} strokeWidth={2.25} /></span>
                   ) : (
                     <Avatar name={t.userName} size={24} className="relative ring-4 ring-canvas" />
                   )}
@@ -104,7 +104,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
               ) : (
                 <li key={`a${t.id}`} className="relative flex items-center gap-3 text-[13px] text-ink-3">
                   <span className="relative grid size-6 shrink-0 place-items-center">
-                    <span className={cx("size-2 rounded-full ring-4 ring-canvas", t.source === "standup" ? "bg-[#5B3FD9]" : "bg-ink-4")} />
+                    <span className={cx("size-2 rounded-full ring-4 ring-canvas", t.source === "standup" ? "bg-ai" : "bg-ink-4")} />
                   </span>
                   <span>
                     <span className="font-semibold text-ink-2">{t.source === "standup" ? "Standup" : t.userName ?? "Someone"}</span>{" "}

@@ -64,7 +64,7 @@ export default async function Home() {
           ) : (
             groups.map((g) => (
               <div key={g.s}>
-                <div className="flex items-center gap-2 bg-well px-4 py-1.5">
+                <div className="flex items-center gap-2 bg-canvas px-4 py-1.5">
                   <span className="text-[12px] font-bold text-ink-2">{g.label}</span>
                   <span className="text-[12px] font-semibold text-ink-4 tabular-nums">{g.items.length}</span>
                 </div>
@@ -123,7 +123,7 @@ export default async function Home() {
                 {feed.map((a) => (
                   <li key={a.id} className="flex gap-2.5 text-[13px]">
                     {a.source === "standup" ? (
-                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#F3EEFF] text-[#5B3FD9]"><Sparkles size={11} strokeWidth={2.25} /></span>
+                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ai-soft text-ai"><Sparkles size={11} strokeWidth={2.25} /></span>
                     ) : (
                       <Avatar name={a.userName} size={20} />
                     )}

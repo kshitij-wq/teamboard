@@ -1,57 +1,79 @@
-import { createClient, type Client as LibsqlClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
+import postgres from "postgres";
+import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "./schema";
+import { databaseUrl, DatabaseUnavailable } from "./config";
 
 export const DDL = `
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
+CREATE SCHEMA IF NOT EXISTS teamboard;
+CREATE TABLE IF NOT EXISTS teamboard.users (
+  id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member', title TEXT, created_at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS projects (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE, name TEXT NOT NULL, description TEXT,
+CREATE TABLE IF NOT EXISTS teamboard.projects (
+  id SERIAL PRIMARY KEY, key TEXT NOT NULL UNIQUE, name TEXT NOT NULL, description TEXT,
   next_number INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS clients (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS issues (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER NOT NULL, number INTEGER NOT NULL,
+CREATE TABLE IF NOT EXISTS teamboard.clients (
+  id SERIAL PRIMARY KEY, name TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS teamboard.issues (
+  id SERIAL PRIMARY KEY, project_id INTEGER NOT NULL REFERENCES teamboard.projects(id), number INTEGER NOT NULL,
   title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', type TEXT NOT NULL DEFAULT 'feature',
   status TEXT NOT NULL DEFAULT 'todo', priority TEXT NOT NULL DEFAULT 'medium',
-  environment TEXT NOT NULL DEFAULT 'local', assignee_id INTEGER, reporter_id INTEGER, client_id INTEGER,
-  due_date TEXT, points INTEGER, position REAL NOT NULL DEFAULT 0,
+  environment TEXT NOT NULL DEFAULT 'local', assignee_id INTEGER REFERENCES teamboard.users(id) ON DELETE SET NULL,
+  reporter_id INTEGER REFERENCES teamboard.users(id) ON DELETE SET NULL,
+  client_id INTEGER REFERENCES teamboard.clients(id) ON DELETE SET NULL,
+  due_date TEXT, points INTEGER, position DOUBLE PRECISION NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(project_id, number));
-CREATE TABLE IF NOT EXISTS comments (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, issue_id INTEGER NOT NULL, user_id INTEGER, body TEXT NOT NULL,
+CREATE TABLE IF NOT EXISTS teamboard.comments (
+  id SERIAL PRIMARY KEY, issue_id INTEGER NOT NULL REFERENCES teamboard.issues(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES teamboard.users(id) ON DELETE SET NULL, body TEXT NOT NULL,
   source TEXT NOT NULL DEFAULT 'web', created_at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS activity (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, issue_id INTEGER, user_id INTEGER, source TEXT NOT NULL DEFAULT 'web',
+CREATE TABLE IF NOT EXISTS teamboard.activity (
+  id SERIAL PRIMARY KEY, issue_id INTEGER REFERENCES teamboard.issues(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES teamboard.users(id) ON DELETE SET NULL, source TEXT NOT NULL DEFAULT 'web',
   action TEXT NOT NULL, detail TEXT, created_at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS standups (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, date TEXT NOT NULL,
+CREATE TABLE IF NOT EXISTS teamboard.standups (
+  id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES teamboard.users(id) ON DELETE CASCADE, date TEXT NOT NULL,
   yesterday TEXT NOT NULL DEFAULT '', today TEXT NOT NULL DEFAULT '', blockers TEXT NOT NULL DEFAULT '',
   source TEXT NOT NULL DEFAULT 'web', meeting_title TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
   UNIQUE(user_id, date));
-CREATE INDEX IF NOT EXISTS idx_issues_status ON issues(status);
-CREATE INDEX IF NOT EXISTS idx_issues_assignee ON issues(assignee_id);
-CREATE INDEX IF NOT EXISTS idx_activity_issue ON activity(issue_id);
+CREATE INDEX IF NOT EXISTS idx_issues_status ON teamboard.issues(status);
+CREATE INDEX IF NOT EXISTS idx_issues_assignee ON teamboard.issues(assignee_id);
+CREATE INDEX IF NOT EXISTS idx_activity_issue ON teamboard.activity(issue_id);
+CREATE INDEX IF NOT EXISTS idx_activity_created ON teamboard.activity(created_at);
 `;
 
-const g = globalThis as unknown as { __libsql?: LibsqlClient; __dbReady?: Promise<void> };
+export type DB = PostgresJsDatabase<typeof schema>;
 
-function client() {
-  if (!g.__libsql) {
-    g.__libsql = createClient({
-      url: process.env.DATABASE_URL || "file:teamboard.db",
-      authToken: process.env.DATABASE_AUTH_TOKEN,
-    });
-  }
-  return g.__libsql;
+const g = globalThis as unknown as { __pg?: postgres.Sql; __db?: DB; __dbReady?: Promise<void> };
+
+export function connect(url = databaseUrl()) {
+  return postgres(url, {
+    // Supabase's transaction pooler (port 6543), which suits serverless, does not support prepared statements.
+    prepare: false,
+    max: process.env.VERCEL ? 1 : 5,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    onnotice: () => {},
+  });
 }
 
-export const db = drizzle(client(), { schema });
-
-export async function ready() {
-  if (!g.__dbReady) g.__dbReady = client().executeMultiple(DDL);
-  await g.__dbReady;
-  return db;
+/** Lazily connects and creates tables on first use. Every DB access goes through this. */
+export async function ready(): Promise<DB> {
+  const url = databaseUrl();
+  if (!url) throw new DatabaseUnavailable("DATABASE_URL is not set");
+  if (!g.__pg) {
+    g.__pg = connect(url);
+    g.__db = drizzle(g.__pg, { schema });
+  }
+  if (!g.__dbReady) {
+    g.__dbReady = g.__pg.unsafe(DDL).then(() => undefined);
+    g.__dbReady.catch(() => { g.__dbReady = undefined; });
+  }
+  try {
+    await g.__dbReady;
+  } catch (e) {
+    throw new DatabaseUnavailable(e instanceof Error ? e.message : String(e));
+  }
+  return g.__db!;
 }
 
 export const now = () => new Date().toISOString();

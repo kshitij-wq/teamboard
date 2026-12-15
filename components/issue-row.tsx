@@ -6,7 +6,7 @@ export function IssueRow({ issue, showAssignee = true }: { issue: Row; showAssig
   return (
     <Link
       href={`/issues/${issue.key}`}
-      className="group grid grid-cols-[16px_14px_64px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors duration-100 hover:bg-hover"
+      className="group grid grid-cols-[16px_14px_64px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors duration-100 hover:bg-signal-wash"
     >
       <PriorityIcon priority={issue.priority} />
       <StatusDot status={issue.status} />

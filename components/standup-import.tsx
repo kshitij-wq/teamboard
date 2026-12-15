@@ -21,7 +21,7 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
   if (!open)
     return (
       <button onClick={() => setOpen(true)} className="btn-outline h-9">
-        <Sparkles size={15} strokeWidth={2} className="text-[#5B3FD9]" /> Import from meeting
+        <Sparkles size={15} strokeWidth={2} className="text-ai" /> Import from meeting
       </button>
     );
 
@@ -37,7 +37,7 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
         <header className="flex items-start justify-between border-b border-line-soft px-6 py-5">
           <div>
             <h2 className="flex items-center gap-2 text-[18px] font-bold text-ink">
-              <Sparkles size={18} className="text-[#5B3FD9]" /> Import from meeting
+              <Sparkles size={18} className="text-ai" /> Import from meeting
             </h2>
             <p className="mt-1 text-[13px] text-ink-3">Paste the standup transcript or notes. Claude matches people and tickets. Nothing is saved until you review it.</p>
           </div>

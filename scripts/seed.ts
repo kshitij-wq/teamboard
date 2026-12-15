@@ -1,17 +1,16 @@
-/* Demo data: npm run seed   (password for every demo user: teamboard123) */
-import { createClient } from "@libsql/client";
+/* Demo data: DATABASE_URL=... npm run seed   (password for every demo user: teamboard123) */
 import bcrypt from "bcryptjs";
-import { DDL } from "../lib/db";
-
-const db = createClient({ url: process.env.DATABASE_URL || "file:teamboard.db", authToken: process.env.DATABASE_AUTH_TOKEN });
+import { connect, DDL } from "../lib/db";
 
 async function main() {
-  await db.executeMultiple(DDL);
-  const { rows: existing } = await db.execute("SELECT count(*) AS n FROM issues");
-  if (Number(existing[0].n) > 0) { console.log("Database already has tickets — skipping seed."); return; }
+  if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL (your Supabase connection string) first.");
+  const sql = connect(process.env.DATABASE_URL);
+  await sql.unsafe(DDL);
+  const [{ n }] = await sql`SELECT count(*)::int AS n FROM teamboard.issues`;
+  if (n > 0) { console.log("Database already has tickets — skipping seed."); await sql.end(); return; }
 
   const ts = new Date().toISOString();
-  const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const day = (d: number) => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
   const hash = await bcrypt.hash("teamboard123", 10);
 
   const people = [
@@ -22,19 +21,17 @@ async function main() {
     ["Kiran Rao", "kiran@compup.io", "QA engineer", "member"],
   ];
   for (const [name, email, title, role] of people)
-    await db.execute({ sql: "INSERT OR IGNORE INTO users (name,email,title,role,password_hash,created_at) VALUES (?,?,?,?,?,?)", args: [name, email, title, role, hash, ts] });
-  const uid = async (email: string) => Number((await db.execute({ sql: "SELECT id FROM users WHERE email=?", args: [email] })).rows[0].id);
+    await sql`INSERT INTO teamboard.users (name,email,title,role,password_hash,created_at) VALUES (${name},${email},${title},${role},${hash},${ts}) ON CONFLICT (email) DO NOTHING`;
+  const uid = async (email: string) => (await sql`SELECT id FROM teamboard.users WHERE email=${email}`)[0].id as number;
 
-  for (const [k, n, d] of [["CMP", "CompUp Platform", "Core comp & payroll product"], ["HRX", "HR Experience", "Employee-facing portal"], ["OPS", "Internal ops", "Infra, tooling, CI"]])
-    await db.execute({ sql: "INSERT OR IGNORE INTO projects (key,name,description,created_at) VALUES (?,?,?,?)", args: [k, n, d, ts] });
+  for (const [k, nm, d] of [["CMP", "CompUp Platform", "Core comp & payroll product"], ["HRX", "HR Experience", "Employee-facing portal"], ["OPS", "Internal ops", "Infra, tooling, CI"]])
+    await sql`INSERT INTO teamboard.projects (key,name,description,created_at) VALUES (${k},${nm},${d},${ts}) ON CONFLICT (key) DO NOTHING`;
   for (const c of ["Acme Corp", "Northwind", "Globex"])
-    await db.execute({ sql: "INSERT OR IGNORE INTO clients (name,created_at) VALUES (?,?)", args: [c, ts] });
-
-  const pid = async (k: string) => Number((await db.execute({ sql: "SELECT id FROM projects WHERE key=?", args: [k] })).rows[0].id);
-  const cid = async (n: string | null) => (n ? Number((await db.execute({ sql: "SELECT id FROM clients WHERE name=?", args: [n] })).rows[0].id) : null);
+    await sql`INSERT INTO teamboard.clients (name,created_at) VALUES (${c},${ts}) ON CONFLICT (name) DO NOTHING`;
+  const pid = async (k: string) => (await sql`SELECT id FROM teamboard.projects WHERE key=${k}`)[0].id as number;
+  const cid = async (nm: string | null) => (nm ? ((await sql`SELECT id FROM teamboard.clients WHERE name=${nm}`)[0].id as number) : null);
 
   const tickets: [string, string, string, string, string, string, string | null, string | null, number | null, number | null][] = [
-    // project, title, type, status, priority, env, assignee, client, dueOffset, points
     ["CMP", "Payroll export to CSV with custom column mapping", "feature", "in_review", "high", "demo", "priya@compup.io", "Acme Corp", 1, 5],
     ["CMP", "Salary band editor: bulk update via spreadsheet upload", "feature", "in_progress", "high", "dev", "ana@compup.io", null, 4, 8],
     ["CMP", "EPF revision letters render wrong annexure rows", "bug", "in_progress", "urgent", "production", "rahul@compup.io", "Northwind", 0, 3],
@@ -48,28 +45,29 @@ async function main() {
     ["CMP", "Regression suite for offer-letter generation", "task", "in_review", "medium", "dev", "kiran@compup.io", null, 2, 3],
     ["CMP", "Equity grant modeling: vesting schedule preview", "feature", "todo", "medium", "local", "ana@compup.io", "Northwind", 12, 8],
   ];
+  const reporter = await uid("spandana@compup.io");
   let pos = 1;
   for (const [pk, title, type, status, prio, env, a, c, due, pts] of tickets) {
     const p = await pid(pk);
-    const num = Number((await db.execute({ sql: "UPDATE projects SET next_number = next_number + 1 WHERE id=? RETURNING next_number", args: [p] })).rows[0].next_number) - 1;
+    const [{ next_number }] = await sql`UPDATE teamboard.projects SET next_number = next_number + 1 WHERE id=${p} RETURNING next_number`;
     const assignee = a ? await uid(a) : null;
-    const r = await db.execute({
-      sql: `INSERT INTO issues (project_id,number,title,description,type,status,priority,environment,assignee_id,reporter_id,client_id,due_date,points,position,created_at,updated_at)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
-      args: [p, num, title, "", type, status, prio, env, assignee, await uid("spandana@compup.io"), await cid(c), due == null ? null : day(due), pts, pos++, ts, ts],
-    });
-    await db.execute({ sql: "INSERT INTO activity (issue_id,user_id,source,action,created_at) VALUES (?,?,?,?,?)", args: [Number(r.rows[0].id), await uid("spandana@compup.io"), "web", "created", ts] });
+    const [{ id }] = await sql`
+      INSERT INTO teamboard.issues (project_id,number,title,description,type,status,priority,environment,assignee_id,reporter_id,client_id,due_date,points,position,created_at,updated_at)
+      VALUES (${p},${next_number - 1},${title},'',${type},${status},${prio},${env},${assignee},${reporter},${await cid(c)},${due == null ? null : day(due)},${pts},${pos++},${ts},${ts})
+      RETURNING id`;
+    await sql`INSERT INTO teamboard.activity (issue_id,user_id,source,action,created_at) VALUES (${id},${reporter},'web','created',${ts})`;
   }
 
-  const today = day(0);
   const ups: [string, string, string, string, string][] = [
     ["priya@compup.io", "Finished CSV column mapping for payroll export; pushed to demo for Acme.", "Address review comments on CMP-1, then start the leave balance widget.", "", "standup"],
     ["rahul@compup.io", "Hotfixed EPF annexure rows on prod for Northwind.", "Keep digging on the Okta SSO callback.", "Need Okta staging tenant credentials from DevOps.", "standup"],
     ["kiran@compup.io", "Wrote 14 regression cases for offer letters.", "Repro payslip download on Safari iOS 18.", "", "web"],
   ];
   for (const [e, y, t, b, s] of ups)
-    await db.execute({ sql: "INSERT OR IGNORE INTO standups (user_id,date,yesterday,today,blockers,source,meeting_title,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)", args: [await uid(e), today, y, t, b, s, s === "standup" ? "Daily standup" : null, ts, ts] });
+    await sql`INSERT INTO teamboard.standups (user_id,date,yesterday,today,blockers,source,meeting_title,created_at,updated_at)
+              VALUES (${await uid(e)},${day(0)},${y},${t},${b},${s},${s === "standup" ? "Daily standup" : null},${ts},${ts}) ON CONFLICT (user_id,date) DO NOTHING`;
 
   console.log("Seeded. Sign in as spandana@compup.io / teamboard123");
+  await sql.end();
 }
 main().catch((e) => { console.error(e); process.exit(1); });

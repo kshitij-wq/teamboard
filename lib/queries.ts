@@ -1,6 +1,6 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, isNull, like, or, sql, type SQL } from "drizzle-orm";
-import { alias } from "drizzle-orm/sqlite-core";
+import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { ready } from "./db";
 import { activity, clients, comments, issues, projects, standups, users } from "./schema";
 
@@ -39,8 +39,8 @@ export async function listIssues(f: IssueFilters = {}, meId?: number) {
     const m = f.q.match(/^([A-Za-z]+)-(\d+)$/);
     where.push(
       or(
-        like(issues.title, q),
-        like(issues.description, q),
+        ilike(issues.title, q),
+        ilike(issues.description, q),
         m ? and(eq(projects.key, m[1].toUpperCase()), eq(issues.number, Number(m[2]))) : undefined,
       )!,
     );

@@ -12,8 +12,8 @@ const COLUMNS = STATUSES.filter((s) => s.id !== "backlog");
 
 function Card({ issue, overlay }: { issue: IssueRow; overlay?: boolean }) {
   return (
-    <div className={cx("rounded-[10px] bg-paper p-3 shadow-card transition-shadow duration-150",
-      overlay ? "rotate-[1.5deg] shadow-z24" : "hover:shadow-z12")}>
+    <div className={cx("rounded-xl bg-paper p-3 shadow-card transition-shadow duration-150",
+      overlay ? "rotate-[1.5deg] shadow-z24" : "hover:shadow-card-hover")}>
       <div className="flex items-center gap-2">
         <TypeIcon type={issue.type} size={14} />
         <span className="text-[11.5px] tracking-[0.01em] font-medium text-ink-3 tabular-nums">{issue.key}</span>
@@ -41,7 +41,7 @@ function DraggableCard({ issue }: { issue: IssueRow }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: issue.id });
   return (
     <div ref={setNodeRef} {...attributes} {...listeners} className={cx("touch-none outline-none", isDragging && "opacity-30")}>
-      <Link href={`/issues/${issue.key}`} draggable={false} className="block rounded-[10px] focus-visible:outline-2">
+      <Link href={`/issues/${issue.key}`} draggable={false} className="block rounded-xl focus-visible:outline-2">
         <Card issue={issue} />
       </Link>
     </div>
@@ -66,7 +66,7 @@ function Column({ id, label, items }: { id: string; label: string; items: IssueR
         ref={setNodeRef}
         className={cx(
           "flex min-h-40 flex-1 flex-col gap-2 rounded-xl p-1.5 transition-colors duration-150",
-          isOver ? "bg-signal-tint ring-2 ring-signal/40 ring-inset" : "bg-[rgb(145_158_171/0.10)]",
+          isOver ? "bg-signal-tint ring-2 ring-signal/40 ring-inset" : "bg-[rgb(145_158_171/0.12)]",
         )}
       >
         {items.map((i) => <DraggableCard key={i.id} issue={i} />)}

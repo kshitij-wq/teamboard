@@ -51,7 +51,7 @@ export default async function StandupPage({ searchParams }: { searchParams: Prom
             {mine && <SourceBadge source={mine.source} />}
           </div>
           {mine && mine.source !== "web" && (
-            <p className="mb-3 rounded-lg bg-[#F3EEFF] px-3 py-2 text-[12.5px] text-[#4A33B8]">
+            <p className="mb-3 rounded-lg bg-ai-soft px-3 py-2 text-[12.5px] text-ai">
               Filled in from {mine.meetingTitle ?? "the standup meeting"}. Edit anything that’s off.
             </p>
           )}
@@ -61,10 +61,10 @@ export default async function StandupPage({ searchParams }: { searchParams: Prom
         <section className="space-y-3">
           {blockers.length > 0 && (
             <div className="rounded-xl bg-bad-soft p-4">
-              <p className="text-[13px] font-bold text-bad">Needs help</p>
+              <p className="text-[13px] font-bold text-bad-ink">Needs help</p>
               <ul className="mt-2 space-y-1.5">
                 {blockers.map((b) => (
-                  <li key={b.s.id} className="flex gap-2 text-[13px] text-[#7A1020]">
+                  <li key={b.s.id} className="flex gap-2 text-[13px] text-bad-ink">
                     <span className="font-bold">{b.userName}:</span><span>{b.s.blockers}</span>
                   </li>
                 ))}

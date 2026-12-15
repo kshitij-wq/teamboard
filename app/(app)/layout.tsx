@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { Sidebar } from "@/components/sidebar";
+import { SetupRequired } from "@/components/setup-required";
+import { healthCheck } from "@/lib/health";
 import { requireUser } from "@/lib/auth";
 import { todayISO } from "@/lib/constants";
 import { ready } from "@/lib/db";
@@ -10,18 +12,20 @@ import { issues, standups } from "@/lib/schema";
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const health = await healthCheck();
+  if (health) return <SetupRequired problems={health.problems} detail={health.detail} />;
   const me = await requireUser();
   const db = await ready();
   const [{ projects }, [mine], [blocked], [st]] = await Promise.all([
     lookups(),
-    db.select({ n: sql<number>`count(*)` }).from(issues)
+    db.select({ n: sql<number>`count(*)::int` }).from(issues)
       .where(and(eq(issues.assigneeId, me.id), ne(issues.status, "done"), ne(issues.status, "backlog"))),
-    db.select({ n: sql<number>`count(*)` }).from(issues).where(eq(issues.status, "blocked")),
-    db.select({ n: sql<number>`count(*)` }).from(standups).where(and(eq(standups.userId, me.id), eq(standups.date, todayISO()))),
+    db.select({ n: sql<number>`count(*)::int` }).from(issues).where(eq(issues.status, "blocked")),
+    db.select({ n: sql<number>`count(*)::int` }).from(standups).where(and(eq(standups.userId, me.id), eq(standups.date, todayISO()))),
   ]);
   return (
     <div className="flex min-h-dvh">
-      <Suspense fallback={<div className="w-[248px] shrink-0 border-r border-line-soft bg-paper" />}>
+      <Suspense fallback={<div className="h-dvh w-[248px] shrink-0 bg-navy-deep" />}>
         <Sidebar
           me={{ name: me.name, email: me.email, title: me.title }}
           projects={projects}

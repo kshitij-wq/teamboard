@@ -1,52 +1,76 @@
 @import "tailwindcss";
 
-/* CompUp tokens — from the CompUp MUI theme (Palette / GREY / shadows) */
+/*
+ * CompUp design tokens — 1:1 with the CompUp MUI theme (theme.ts).
+ * primary.main = navy #20335B (MUI contained buttons) · primary.base = blue #387DFF (accent)
+ */
 @theme {
   --font-sans: var(--font-source), "Source Sans Pro", "Open Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* ink: text hierarchy (GREY 800 / 600 / 500 / 400) */
-  --color-ink: #212b36;
-  --color-ink-2: #454f5b;
-  --color-ink-3: #637381;
-  --color-ink-4: #919eab;
+  /* text — palette.text + GREY */
+  --color-ink: #212b36;        /* text.primary  / grey.800 */
+  --color-ink-2: #454f5b;      /* grey.700 */
+  --color-ink-3: #637381;      /* text.secondary / grey.600 */
+  --color-ink-4: #919eab;      /* text.disabled / grey.500 */
 
   /* surfaces */
-  --color-canvas: #f4f6f8;
-  --color-paper: #ffffff;
-  --color-well: #f9fafb;
-  --color-line: rgb(145 158 171 / 0.24);
-  --color-line-soft: rgb(145 158 171 / 0.14);
-  --color-hover: rgb(145 158 171 / 0.08);
+  --color-canvas: #f4f6f8;     /* grey.200 */
+  --color-paper: #ffffff;      /* background.paper */
+  --color-well: #f9fafb;       /* grey.100 */
+  --color-line: rgb(145 158 171 / 0.24);       /* divider #919EAB3D */
+  --color-line-soft: rgb(145 158 171 / 0.16);
+  --color-hover: rgb(145 158 171 / 0.08);      /* action.hover #919EAB14 */
+  --color-selected: rgb(145 158 171 / 0.16);   /* action.selected */
 
   /* brand */
-  --color-navy: #20335b;
-  --color-navy-deep: #172441;
-  --color-signal: #387dff;
-  --color-signal-dark: #004ede;
-  --color-signal-soft: #eef4ff;
-  --color-signal-tint: rgb(56 125 255 / 0.12);
+  --color-navy: #20335b;        /* primary.main / secondary.base */
+  --color-navy-deep: #172441;   /* secondary.main */
+  --color-navy-mid: #1a2a4e;    /* secondary.dark */
+  --color-navy-light: #304c88;  /* secondary.light */
+  --color-signal: #387dff;      /* primary.base */
+  --color-signal-light: #71a3ff;/* primary.light */
+  --color-signal-dark: #004ede; /* primary.dark */
+  --color-signal-darker: #002f85;
+  --color-signal-soft: #eef4ff; /* primary.soft */
+  --color-signal-tint: rgb(56 125 255 / 0.16);  /* primary.lightBase */
+  --color-signal-wash: rgb(56 125 255 / 0.08);  /* primary.A100 */
+  --color-signal-pale: #c6daff; /* primary.lighter */
 
-  /* semantic (lighter bg / dark fg pairs from the palette) */
-  --color-ok: #229a16;
-  --color-ok-soft: #e9fcd4;
-  --color-warn: #aa7802;
-  --color-warn-soft: #fff7cd;
-  --color-bad: #d91e36;
-  --color-bad-soft: #fadee1;
-  --color-info: #0e83a7;
-  --color-info-soft: #d9f4fc;
-  --color-violet: #826af9;
-  --color-violet-soft: #efeaff;
-  --color-orange: #ff6c40;
-  --color-orange-soft: #fff2d4;
+  /* semantic — [darker text, lighter bg, base dot] from palette */
+  --color-ok: #229a16;          /* success.dark */
+  --color-ok-ink: #08660d;      /* success.main */
+  --color-ok-dot: #54d62c;      /* success.base */
+  --color-ok-soft: #e9fcd4;     /* success.lighter */
+  --color-warn: #aa7802;        /* warning.darker */
+  --color-warn-dot: #ffc107;    /* warning.base */
+  --color-warn-soft: #fff7cd;   /* warning.lighter */
+  --color-amber: #fe9a00;       /* warning.strong */
+  --color-bad: #d91e36;         /* error.base */
+  --color-bad-ink: #9a1527;     /* error.main */
+  --color-bad-soft: #fadee1;    /* error.lighter */
+  --color-info: #0e83a7;        /* info.darker */
+  --color-info-dot: #11a4d1;    /* info.main */
+  --color-info-soft: #d9f4fc;   /* info.lighter */
+  --color-violet: #826af9;      /* purple.main */
+  --color-violet-ink: #4e2aff;  /* purple.dark */
+  --color-violet-soft: rgb(130 106 249 / 0.12); /* purple.200 */
+  --color-orange: #ff6c40;      /* orange.main */
+  --color-orange-ink: #c2410c;
+  --color-orange-soft: #fff2d4; /* orange.lighter */
 
+  /* "from standup" (Claude) accent — the theme's purple */
+  --color-ai: #4e2aff;
+  --color-ai-soft: rgb(130 106 249 / 0.12);
+
+  /* shadows — theme.shadows */
   --shadow-z1: 0px 1px 2px rgb(145 158 171 / 0.16);
   --shadow-z8: 0px 8px 16px rgb(145 158 171 / 0.16);
-  --shadow-z12: 0px 0px 2px rgb(145 158 171 / 0.2), 0px 12px 24px -4px rgb(145 158 171 / 0.12);
+  --shadow-z12: 0px 12px 24px -4px rgb(145 158 171 / 0.16);
   --shadow-z24: 0px 0px 2px rgb(145 158 171 / 0.24), -20px 20px 40px -4px rgb(145 158 171 / 0.24);
-  --shadow-card: 0 0 0 1px rgb(145 158 171 / 0.16), 0px 1px 2px rgb(145 158 171 / 0.16);
-  --shadow-button: 0px 8px 16px 0px rgb(56 125 255 / 0.24);
+  --shadow-card: 0px 0px 2px rgb(145 158 171 / 0.2), 0px 12px 24px -4px rgb(145 158 171 / 0.12);
+  --shadow-card-hover: 0px 0px 2px rgb(145 158 171 / 0.24), 0px 16px 32px -4px rgb(145 158 171 / 0.24);
+  --shadow-button: 0px 8px 16px 0px rgb(56 125 255 / 0.24);   /* globalStyles contained button */
 }
 
 @layer base {
@@ -57,13 +81,14 @@
   ::selection { background: var(--color-signal-tint); }
   :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 4px; }
   input, select, textarea, button { font: inherit; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-signal); }
 }
 
 @utility field {
-    @apply w-full rounded-lg border border-line bg-well px-3 py-2 text-[14px] text-ink placeholder:text-ink-4
-           transition-[border-color,box-shadow] duration-150 outline-none
-           hover:border-ink-4/60 focus:border-signal focus:bg-paper focus:ring-3 focus:ring-signal-tint;
-  }
+  @apply w-full rounded-lg border border-line bg-paper px-3 py-2 text-[14px] text-ink placeholder:text-ink-4
+         transition-[border-color,box-shadow] duration-150 outline-none
+         hover:border-ink-4 focus:border-signal focus:ring-3 focus:ring-signal-tint;
+}
 
 @layer components {
   select.field {
@@ -74,20 +99,18 @@
 }
 
 @utility btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 h-9 text-[14px] font-semibold
-           transition-[background-color,box-shadow,scale,color] duration-150 active:scale-[0.96] disabled:opacity-50 disabled:pointer-events-none select-none;
-  }
-
-@utility btn-primary { @apply btn bg-signal text-white shadow-button hover:bg-signal-dark; }
-
-@utility btn-ghost { @apply btn text-ink-2 hover:bg-hover hover:text-ink; }
-
-@utility btn-outline { @apply btn bg-paper text-ink-2 shadow-card hover:text-ink hover:bg-well; }
-
-@utility card { @apply rounded-xl bg-paper shadow-card; }
-
-@utility eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4; }
-
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 h-9 text-[14px] font-bold
+         transition-[background-color,box-shadow,scale,color] duration-150 active:scale-[0.96]
+         disabled:opacity-50 disabled:pointer-events-none select-none;
+}
+/* MUI contained primary = primary.main (navy) + blue glow; hover stays navy, deepens */
+@utility btn-primary { @apply btn bg-navy text-white shadow-button hover:bg-navy-deep; }
+/* accent action (blue) — used sparingly for the single most important CTA */
+@utility btn-accent { @apply btn bg-signal text-white shadow-button hover:bg-signal-dark; }
+@utility btn-ghost { @apply btn text-ink-3 hover:bg-hover hover:text-ink; }
+@utility btn-outline { @apply btn bg-paper text-ink-2 border border-line hover:bg-hover hover:border-ink-4 hover:text-ink; }
+@utility card { @apply rounded-2xl bg-paper shadow-card; }
+@utility eyebrow { @apply text-[11px] font-bold uppercase tracking-[0.08em] text-ink-4; }
 @utility kbd { @apply rounded border border-line bg-paper px-1.5 text-[11px] font-semibold text-ink-3; }
 
 @keyframes slidein { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }

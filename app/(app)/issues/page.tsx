@@ -31,7 +31,7 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
           <div className="card overflow-hidden">
             {groups.map((g) => (
               <div key={g.id}>
-                <div className="sticky top-0 z-10 flex items-center gap-2 border-y border-line-soft bg-well/95 px-4 py-1.5 backdrop-blur first:border-t-0">
+                <div className="sticky top-0 z-10 flex items-center gap-2 border-y border-line-soft bg-canvas/95 px-4 py-1.5 backdrop-blur first:border-t-0">
                   <StatusDot status={g.id} className="size-3" />
                   <span className="text-[12px] font-bold text-ink-2">{g.label}</span>
                   <span className="text-[12px] font-semibold text-ink-4 tabular-nums">{g.items.length}</span>

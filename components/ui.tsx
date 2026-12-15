@@ -42,11 +42,11 @@ export function Avatar({ name, size = 24, className }: { name?: string | null; s
 
 const STATUS_STYLE: Record<string, { dot: string; pill: string }> = {
   backlog: { dot: "border-ink-4 border-dashed", pill: "bg-hover text-ink-3" },
-  todo: { dot: "border-ink-3", pill: "bg-hover text-ink-2" },
-  in_progress: { dot: "border-signal bg-[conic-gradient(var(--color-signal)_0_50%,transparent_50%)]", pill: "bg-signal-soft text-signal-dark" },
-  in_review: { dot: "border-violet bg-[conic-gradient(var(--color-violet)_0_75%,transparent_75%)]", pill: "bg-violet-soft text-violet" },
-  blocked: { dot: "border-bad bg-bad", pill: "bg-bad-soft text-bad" },
-  done: { dot: "border-ok bg-ok", pill: "bg-ok-soft text-ok" },
+  todo: { dot: "border-ink-3", pill: "bg-selected text-ink-2" },
+  in_progress: { dot: "border-signal bg-[conic-gradient(var(--color-signal)_0_50%,transparent_50%)]", pill: "bg-signal-tint text-signal-dark" },
+  in_review: { dot: "border-violet bg-[conic-gradient(var(--color-violet)_0_75%,transparent_75%)]", pill: "bg-violet-soft text-violet-ink" },
+  blocked: { dot: "border-bad bg-bad", pill: "bg-bad-soft text-bad-ink" },
+  done: { dot: "border-ok bg-ok", pill: "bg-ok-soft text-ok-ink" },
 };
 
 export function StatusDot({ status, className }: { status: string; className?: string }) {
@@ -65,7 +65,7 @@ export function StatusPill({ status }: { status: string }) {
 /** Signal-strength bars: reads at a glance without color dependence. */
 export function PriorityIcon({ priority, withLabel }: { priority: string; withLabel?: boolean }) {
   const level = { urgent: 4, high: 3, medium: 2, low: 1 }[priority] ?? 2;
-  const color = priority === "urgent" ? "bg-bad" : priority === "high" ? "bg-orange" : "bg-ink-3";
+  const color = priority === "urgent" ? "bg-bad" : priority === "high" ? "bg-orange" : priority === "medium" ? "bg-warn-dot" : "bg-ink-4";
   return (
     <span className="inline-flex items-center gap-1.5" title={`${label(PRIORITIES, priority)} priority`}>
       <span className="inline-flex h-3.5 items-end gap-[2px]" aria-hidden>
@@ -80,7 +80,7 @@ export function PriorityIcon({ priority, withLabel }: { priority: string; withLa
 
 const TYPE_ICON = { feature: Sparkles, bug: Bug, task: ListChecks, improvement: Wrench, spike: FlaskConical } as const;
 const TYPE_COLOR: Record<string, string> = {
-  feature: "text-signal", bug: "text-bad", task: "text-info", improvement: "text-ok", spike: "text-violet",
+  feature: "text-signal", bug: "text-bad", task: "text-info-dot", improvement: "text-ok", spike: "text-violet",
 };
 export function TypeIcon({ type, size = 15 }: { type: string; size?: number }) {
   const I = TYPE_ICON[type as keyof typeof TYPE_ICON] ?? CircleDot;
@@ -92,8 +92,9 @@ export function TypeIcon({ type, size = 15 }: { type: string; size?: number }) {
   );
 }
 
-const ENV_FILL: Record<string, string> = { local: "bg-ink-3", dev: "bg-info", demo: "bg-violet", production: "bg-ok" };
-const ENV_TEXT: Record<string, string> = { local: "text-ink-3", dev: "text-info", demo: "text-violet", production: "text-ok" };
+/* Local grey → Dev cyan (info) → Demo amber (warning.strong) → Prod green (success) */
+const ENV_FILL: Record<string, string> = { local: "bg-ink-4", dev: "bg-info-dot", demo: "bg-amber", production: "bg-ok" };
+const ENV_TEXT: Record<string, string> = { local: "text-ink-3", dev: "text-info", demo: "text-warn", production: "text-ok-ink" };
 
 /** Signature element: the deploy rail. Local → Dev → Demo → Prod, filled up to where the work lives now. */
 export function EnvRail({ env, compact }: { env: string; compact?: boolean }) {
@@ -108,7 +109,6 @@ export function EnvRail({ env, compact }: { env: string; compact?: boolean }) {
               "h-1.5 rounded-full",
               compact ? "w-2.5" : "w-3.5",
               i <= idx ? ENV_FILL[env] : "bg-ink-4/25",
-              i === idx && "ring-2 ring-offset-0 ring-current/15",
             )}
           />
         ))}
@@ -120,12 +120,12 @@ export function EnvRail({ env, compact }: { env: string; compact?: boolean }) {
 
 export function ClientChip({ name }: { name?: string | null }) {
   return name ? (
-    <span className="inline-flex h-5 max-w-[11rem] items-center gap-1 truncate rounded bg-orange-soft px-1.5 text-[12px] font-semibold text-[#8A3410]">
-      <Building2 size={12} strokeWidth={2} aria-hidden className="shrink-0" />
+    <span className="inline-flex h-5 max-w-[11rem] items-center gap-1 truncate rounded-md bg-orange-soft px-1.5 text-[12px] font-bold text-orange-ink">
+      <Building2 size={12} strokeWidth={2} aria-hidden className="shrink-0 text-orange" />
       <span className="truncate">{name}</span>
     </span>
   ) : (
-    <span className="inline-flex h-5 items-center gap-1 rounded bg-hover px-1.5 text-[12px] font-semibold text-ink-3">
+    <span className="inline-flex h-5 items-center gap-1 rounded-md bg-signal-wash px-1.5 text-[12px] font-bold text-navy-light">
       <Globe2 size={12} strokeWidth={2} aria-hidden />
       Generic
     </span>
@@ -157,7 +157,7 @@ export function DueDate({ due, status }: { due?: string | null; status?: string 
     <span
       className={cx(
         "inline-flex items-center gap-1 text-[12px] font-semibold tabular-nums",
-        s === "overdue" ? "text-bad" : s === "soon" ? "text-warn" : "text-ink-3",
+        s === "overdue" ? "text-bad" : s === "soon" ? "text-amber" : "text-ink-3",
       )}
       title={`Deadline ${due}`}
     >
@@ -170,7 +170,7 @@ export function DueDate({ due, status }: { due?: string | null; status?: string 
 export function SourceBadge({ source }: { source: string }) {
   if (source === "standup" || source === "mixed")
     return (
-      <span className="inline-flex h-5 items-center gap-1 rounded bg-[#F3EEFF] px-1.5 text-[11px] font-bold text-[#5B3FD9]" title="Captured from the standup meeting by Claude">
+      <span className="inline-flex h-5 items-center gap-1 rounded-md bg-ai-soft px-1.5 text-[11px] font-bold text-ai" title="Captured from the standup meeting by Claude">
         <Sparkles size={11} strokeWidth={2.25} aria-hidden /> {source === "mixed" ? "Standup + edited" : "From standup"}
       </span>
     );

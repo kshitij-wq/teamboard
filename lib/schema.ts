@@ -1,7 +1,10 @@
-import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { pgSchema, serial, text, integer, doublePrecision } from "drizzle-orm/pg-core";
 
-export const users = sqliteTable("users", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+/** Own schema (not `public`) so Supabase's auto-generated Data API never exposes these tables. */
+export const tb = pgSchema("teamboard");
+
+export const users = tb.table("users", {
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
@@ -10,8 +13,8 @@ export const users = sqliteTable("users", {
   createdAt: text("created_at").notNull(),
 });
 
-export const projects = sqliteTable("projects", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const projects = tb.table("projects", {
+  id: serial("id").primaryKey(),
   key: text("key").notNull().unique(),
   name: text("name").notNull(),
   description: text("description"),
@@ -19,14 +22,14 @@ export const projects = sqliteTable("projects", {
   createdAt: text("created_at").notNull(),
 });
 
-export const clients = sqliteTable("clients", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const clients = tb.table("clients", {
+  id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
   createdAt: text("created_at").notNull(),
 });
 
-export const issues = sqliteTable("issues", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const issues = tb.table("issues", {
+  id: serial("id").primaryKey(),
   projectId: integer("project_id").notNull(),
   number: integer("number").notNull(),
   title: text("title").notNull(),
@@ -40,13 +43,13 @@ export const issues = sqliteTable("issues", {
   clientId: integer("client_id"),
   dueDate: text("due_date"),
   points: integer("points"),
-  position: real("position").notNull().default(0),
+  position: doublePrecision("position").notNull().default(0),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
 
-export const comments = sqliteTable("comments", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const comments = tb.table("comments", {
+  id: serial("id").primaryKey(),
   issueId: integer("issue_id").notNull(),
   userId: integer("user_id"),
   body: text("body").notNull(),
@@ -54,8 +57,8 @@ export const comments = sqliteTable("comments", {
   createdAt: text("created_at").notNull(),
 });
 
-export const activity = sqliteTable("activity", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const activity = tb.table("activity", {
+  id: serial("id").primaryKey(),
   issueId: integer("issue_id"),
   userId: integer("user_id"),
   source: text("source").notNull().default("web"),
@@ -64,8 +67,8 @@ export const activity = sqliteTable("activity", {
   createdAt: text("created_at").notNull(),
 });
 
-export const standups = sqliteTable("standups", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const standups = tb.table("standups", {
+  id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
   date: text("date").notNull(),
   yesterday: text("yesterday").notNull().default(""),

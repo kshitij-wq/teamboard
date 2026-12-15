@@ -2,26 +2,36 @@
 
 Internal ticket tracker for the CompUp tech team: who's working on what, which environment it's on (Local → Dev → Demo → Prod), which client it's for (or Generic), and when it's due. Daily standup updates flow in from the meeting through Claude.
 
+## Database: Supabase
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Open **Connect** on the project and copy the **Transaction pooler** URI (port `6543`). Replace `[YOUR-PASSWORD]` with the database password.
+3. Use that as `DATABASE_URL`. Tables are created automatically on first request, in their own `teamboard` schema. Supabase's auto-generated Data API only exposes `public`, so this data isn't reachable through it.
+
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env.local      # set SESSION_SECRET; optionally ANTHROPIC_API_KEY, TEAMBOARD_API_KEY
-npm run seed                    # optional demo data: spandana@compup.io / teamboard123
+cp .env.example .env.local      # paste DATABASE_URL; set SESSION_SECRET
+npm run seed                    # optional demo data: spandana@compup.io / teamboard123 (needs DATABASE_URL in your shell)
 npm run dev                     # http://localhost:3000
 ```
 
 The first person to register becomes admin and gets a default `CMP` project. After that, admins add teammates in **Settings**, or anyone with an `ALLOWED_EMAIL_DOMAIN` email can sign up.
 
-To share on your office network: `npm run build && npm start -- -H 0.0.0.0`, then teammates open `http://<your-ip>:3000`.
-
 ## Deploy to Vercel
 
-Vercel has no persistent disk, so use a hosted libSQL database ([Turso](https://turso.tech), free tier):
+In Vercel → Project → Settings → Environment Variables, set:
 
-1. `turso db create teamboard` → `turso db show teamboard --url` and `turso db tokens create teamboard`
-2. In Vercel project settings, set `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `SESSION_SECRET`, and optionally `ANTHROPIC_API_KEY`, `TEAMBOARD_API_KEY`, `ALLOWED_EMAIL_DOMAIN`.
-3. Deploy. Tables are created automatically on first request.
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Supabase Transaction pooler URI (port 6543) |
+| `SESSION_SECRET` | output of `openssl rand -hex 32` |
+| `ALLOWED_EMAIL_DOMAIN` | optional, e.g. `compup.io` |
+| `ANTHROPIC_API_KEY` | optional, enables standup transcript import |
+| `TEAMBOARD_API_KEY` | optional, token for `/api/standup` and `/api/issues` |
+
+Redeploy after changing variables. If something is missing, the app shows a setup screen saying exactly what.
 
 ## Standup integration
 
@@ -36,6 +46,6 @@ Claude matches speakers to teammates and updates to existing tickets. Applying i
 
 ## Stack
 
-Next.js 15 (App Router, server actions) · Tailwind v4 with CompUp tokens (`app/globals.css`) · Drizzle + libSQL (SQLite file locally, Turso in prod) · `@anthropic-ai/sdk` (Claude Opus 5.5, structured outputs) · dnd-kit.
+Next.js 15 (App Router, server actions) · Tailwind v4 with CompUp tokens (`app/globals.css`) · Drizzle + Postgres (Supabase) · `@anthropic-ai/sdk` (Claude Opus 5.5, structured outputs) · dnd-kit.
 
 Keyboard: `C` new ticket · `/` search · `B` board · `S` standup.

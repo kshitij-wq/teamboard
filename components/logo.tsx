@@ -9,7 +9,7 @@ export function Logo({ dark }: { dark?: boolean }) {
         </svg>
       </span>
       <span className={`text-[15px] font-bold tracking-[-0.01em] ${dark ? "text-white" : "text-navy"}`}>
-        Teamboard<span className={dark ? "text-white/50" : "text-ink-4"}> · CompUp</span>
+        Teamboard<span className={dark ? "text-white/45" : "text-ink-4"}> · CompUp</span>
       </span>
     </span>
   );

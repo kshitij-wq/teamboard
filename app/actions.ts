@@ -8,6 +8,7 @@ import { z } from "zod";
 import { endSession, requireUser, startSession } from "@/lib/auth";
 import { envIds, priorityIds, statusIds, todayISO, typeIds } from "@/lib/constants";
 import { now, ready } from "@/lib/db";
+import { configProblems } from "@/lib/config";
 import { addComment, createIssue, updateIssue, upsertStandup } from "@/lib/mutations";
 import { lookups } from "@/lib/queries";
 import { clients, projects, users } from "@/lib/schema";
@@ -17,7 +18,10 @@ export type FormState = { error?: string; ok?: string } | undefined;
 
 /* ---------- auth ---------- */
 
+const SETUP_ERROR = "Teamboard isn’t fully set up yet. Reload the page to see what’s missing.";
+
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
+  if (configProblems().length) return { error: SETUP_ERROR };
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");
   const db = await ready();
@@ -28,6 +32,7 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
 }
 
 export async function register(_: FormState, fd: FormData): Promise<FormState> {
+  if (configProblems().length) return { error: SETUP_ERROR };
   const parsed = z
     .object({ name: z.string().trim().min(2), email: z.email(), password: z.string().min(8), title: z.string().trim().optional() })
     .safeParse(Object.fromEntries(fd));
@@ -35,7 +40,7 @@ export async function register(_: FormState, fd: FormData): Promise<FormState> {
   const { name, password, title } = parsed.data;
   const email = parsed.data.email.toLowerCase();
   const db = await ready();
-  const [{ n }] = await db.select({ n: sql<number>`count(*)` }).from(users);
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
   const domain = process.env.ALLOWED_EMAIL_DOMAIN?.toLowerCase();
   if (n > 0 && !(domain && email.endsWith(`@${domain}`)))
     return { error: domain ? `Sign-up is limited to @${domain} emails. Ask an admin to add you.` : "Sign-up is closed. Ask an admin to add you from Settings." };
