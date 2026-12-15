@@ -12,9 +12,11 @@ import { issues, standups } from "@/lib/schema";
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const t0 = Date.now();
   const health = await healthCheck();
   if (health) return <SetupRequired problems={health.problems} detail={health.detail} />;
   const me = await requireUser();
+  console.log(`[layout] user ${me.id} loaded +${Date.now() - t0}ms`);
   const db = await ready();
   const [{ projects }, [mine], [blocked], [st]] = await Promise.all([
     lookups(),

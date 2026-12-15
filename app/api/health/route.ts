@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { databaseUrl } from "@/lib/config";
 import { ready } from "@/lib/db";
+import { listIssues, lookups, recentActivity, standupsFor } from "@/lib/queries";
+import { todayISO } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,8 @@ function supabaseRegion() {
 }
 
 /** GET /api/health — timings to diagnose slowness. Reveals no secrets. */
-export async function GET() {
+export async function GET(req: Request) {
+  const deep = new URL(req.url).searchParams.get("deep") === "1";
   const t0 = performance.now();
   try {
     const db = await ready();
@@ -27,8 +30,31 @@ export async function GET() {
       await db.execute(sql`select 1`);
       pings.push(Math.round(performance.now() - s));
     }
+    // deep=1: run what the home page runs, concurrently, each step timed (finds hangs that one-at-a-time pings miss)
+    let homePage: Record<string, unknown> | undefined;
+    if (deep) {
+      const timed = async (name: string, fn: () => Promise<unknown>) => {
+        const s = performance.now();
+        try { await fn(); return [name, `${Math.round(performance.now() - s)}ms`] as const; }
+        catch (e) { return [name, `FAILED after ${Math.round(performance.now() - s)}ms: ${e instanceof Error ? e.message : e}`] as const; }
+      };
+      const s = performance.now();
+      const results = await Promise.race([
+        Promise.all([
+          timed("lookups", () => lookups()),
+          timed("listIssues", () => listIssues({})),
+          timed("listIssues(mine)", () => listIssues({ assignee: "none" })),
+          timed("recentActivity", () => recentActivity(8)),
+          timed("standupsFor", () => standupsFor(todayISO())),
+          timed("count", () => db.execute(sql`select count(*)::int from teamboard.issues`)),
+        ]),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("home-page queries did not finish within 25s")), 25000)),
+      ]).catch((e) => [["all", e instanceof Error ? e.message : String(e)] as const]);
+      homePage = { totalMs: Math.round(performance.now() - s), steps: Object.fromEntries(results) };
+    }
     return NextResponse.json({
       ok: true,
+      ...(homePage ? { homePage } : {}),
       vercelRegion: process.env.VERCEL_REGION ?? "local",
       supabaseRegion: supabaseRegion(),
       firstConnectMs: Math.round(t1 - t0),

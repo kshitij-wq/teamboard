@@ -45,17 +45,21 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const values = { email };
   if (!email || !password) return { error: "Enter your email and password.", values };
   let userId: number;
+  const t0 = Date.now();
+  const lap = (step: string) => console.log(`[login] ${step} +${Date.now() - t0}ms`);
   try {
     const result = await withTimeout((async () => {
       const db = await ready();
+      lap("db ready");
       const [u] = await db.select({ id: users.id, passwordHash: users.passwordHash }).from(users).where(eq(users.email, email));
       if (u && !u.passwordHash) return { error: "This account was created with Google sign-in and has no password yet." };
       if (!u || !u.passwordHash || !(await bcrypt.compare(password, u.passwordHash))) return { error: "That email and password don’t match." };
       return { id: u.id };
     })());
-    if ("error" in result) return { error: result.error, values };
+    if ("error" in result) { lap(`rejected: ${result.error}`); return { error: result.error, values }; }
     userId = result.id;
     await startSession(userId);
+    lap("session cookie set; rendering home page");
   } catch (e) {
     console.error("login failed", e);
     return { error: dbErrorMessage(e), values };
