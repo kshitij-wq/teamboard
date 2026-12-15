@@ -32,7 +32,7 @@ In Vercel → Project → Settings → Environment Variables, set:
 | `TEAMBOARD_API_KEY` | optional, token for `/api/standup` and `/api/issues` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_URL` | optional, enables Continue with Google |
 
-**Keep Vercel and Supabase in the same region.** Every page makes several database queries, so a cross-ocean hop (for example Vercel in Washington DC and Supabase in Mumbai) makes saving feel slow. Set the region in Vercel → Project → Settings → Functions → Function Region to match your Supabase project's region.
+**Keep Vercel and Supabase in the same region.** Every page makes several database queries, so a cross-ocean hop (for example Vercel in Washington DC and Supabase in Mumbai) makes saving feel slow. `vercel.json` pins functions to `bom1` (Mumbai) to sit next to a Supabase project in `ap-south-1`. If your Supabase project is elsewhere, change it to the nearest Vercel region. `/api/health` shows both regions and the round-trip time.
 
 Redeploy after changing variables. If something is missing, the app shows a setup screen saying exactly what.
 
