@@ -1,5 +1,5 @@
-import postgres from "postgres";
-import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import { Pool } from "pg";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as schema from "./schema";
 import { databaseUrl, DatabaseUnavailable } from "./config";
 
@@ -53,40 +53,50 @@ INSERT INTO teamboard.meta (key, value) VALUES ('schema', '${SCHEMA_VERSION}')
   ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 `;
 
-export type DB = PostgresJsDatabase<typeof schema>;
+export type DB = NodePgDatabase<typeof schema>;
 
-const g = globalThis as unknown as { __pg?: postgres.Sql; __db?: DB; __dbReady?: Promise<void> };
+const g = globalThis as unknown as { __pool?: Pool; __db?: DB; __dbReady?: Promise<void> };
 
+/**
+ * node-postgres pool. Each client runs one query at a time (no pipelining), which is what Supabase's
+ * transaction pooler (port 6543) expects; concurrent queries on one postgres.js connection stalled there.
+ */
 export function connect(url = databaseUrl()) {
-  return postgres(url, {
-    // Supabase's transaction pooler (port 6543), which suits serverless, does not support prepared statements.
-    prepare: false,
-    // Serverless instances are paused between requests: drop idle sockets quickly so a resumed instance
-    // never writes to a connection the pooler already closed (that shows up as a hang, not an error).
-    max: process.env.VERCEL ? 3 : 5,
-    idle_timeout: process.env.VERCEL ? 5 : 20,
-    max_lifetime: 60 * 10,
-    connect_timeout: 8,
-    fetch_types: false, // skips a type-lookup round trip on every new connection; we use no custom types
-    connection: { application_name: "teamboard" }, // shows up in pg_stat_activity, so stuck sessions are easy to find
-    onnotice: () => {},
+  const supabase = /supabase\.(co|com)/.test(url);
+  const pool = new Pool({
+    connectionString: url,
+    // Encrypt traffic to Supabase. Its pooler certificate isn't in Node's default CA store, so we don't pin it.
+    ssl: supabase ? { rejectUnauthorized: false } : undefined,
+    max: process.env.VERCEL ? 5 : 10,
+    // Serverless instances pause between requests: release idle sockets quickly so a resumed
+    // instance never reuses a connection the pooler already closed.
+    idleTimeoutMillis: process.env.VERCEL ? 5_000 : 20_000,
+    connectionTimeoutMillis: 8_000,
+    query_timeout: 20_000, // client-side: a stalled query errors instead of hanging the page
+    application_name: "teamboard",
+    allowExitOnIdle: true,
   });
+  pool.on("error", (e) => console.error("[db] idle client error", e.message)); // don't crash on dropped idle sockets
+  return pool;
 }
 
 /** Lazily connects and creates tables on first use. Every DB access goes through this. */
 export async function ready(): Promise<DB> {
   const url = databaseUrl();
   if (!url) throw new DatabaseUnavailable("DATABASE_URL is not set");
-  if (!g.__pg) {
-    g.__pg = connect(url);
-    g.__db = drizzle(g.__pg, { schema });
+  if (!g.__pool) {
+    g.__pool = connect(url);
+    g.__db = drizzle(g.__pool, { schema });
   }
   if (!g.__dbReady) {
-    const pg = g.__pg;
+    const pool = g.__pool;
     g.__dbReady = (async () => {
       // One cheap query on cold start; the full DDL only when the schema is missing or outdated.
-      const [row] = await pg`SELECT value FROM teamboard.meta WHERE key = 'schema'`.catch(() => [] as { value: string }[]);
-      if (row?.value !== SCHEMA_VERSION) await pg.unsafe(DDL);
+      const version = await pool
+        .query<{ value: string }>("SELECT value FROM teamboard.meta WHERE key = 'schema'")
+        .then((r) => r.rows[0]?.value)
+        .catch(() => undefined);
+      if (version !== SCHEMA_VERSION) await pool.query(DDL);
     })();
     g.__dbReady.catch(() => { g.__dbReady = undefined; });
   }

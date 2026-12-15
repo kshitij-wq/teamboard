@@ -4,10 +4,13 @@ import { connect, DDL } from "../lib/db";
 
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL (your Supabase connection string) first.");
-  const sql = connect(process.env.DATABASE_URL);
-  await sql.unsafe(DDL);
+  const pool = connect(process.env.DATABASE_URL);
+  // tagged-template helper: sql`... ${value}` → parameterised pg query, returns rows
+  const sql = async (strings: TemplateStringsArray, ...vals: unknown[]) =>
+    (await pool.query(strings[0] + vals.map((_, i) => `$${i + 1}${strings[i + 1]}`).join(""), vals)).rows;
+  await pool.query(DDL);
   const [{ n }] = await sql`SELECT count(*)::int AS n FROM teamboard.issues`;
-  if (n > 0) { console.log("Database already has tickets — skipping seed."); await sql.end(); return; }
+  if (n > 0) { console.log("Database already has tickets — skipping seed."); await pool.end(); return; }
 
   const ts = new Date().toISOString();
   const day = (d: number) => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
@@ -68,6 +71,6 @@ async function main() {
               VALUES (${await uid(e)},${day(0)},${y},${t},${b},${s},${s === "standup" ? "Daily standup" : null},${ts},${ts}) ON CONFLICT (user_id,date) DO NOTHING`;
 
   console.log("Seeded. Sign in as spandana@compup.io / teamboard123");
-  await sql.end();
+  await pool.end();
 }
 main().catch((e) => { console.error(e); process.exit(1); });
