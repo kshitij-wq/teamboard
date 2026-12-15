@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* CompUp tokens — from the CompUp MUI theme (Palette / GREY / shadows) */
+@theme {
+  --font-sans: var(--font-source), "Source Sans Pro", "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* ink: text hierarchy (GREY 800 / 600 / 500 / 400) */
+  --color-ink: #212b36;
+  --color-ink-2: #454f5b;
+  --color-ink-3: #637381;
+  --color-ink-4: #919eab;
+
+  /* surfaces */
+  --color-canvas: #f4f6f8;
+  --color-paper: #ffffff;
+  --color-well: #f9fafb;
+  --color-line: rgb(145 158 171 / 0.24);
+  --color-line-soft: rgb(145 158 171 / 0.14);
+  --color-hover: rgb(145 158 171 / 0.08);
+
+  /* brand */
+  --color-navy: #20335b;
+  --color-navy-deep: #172441;
+  --color-signal: #387dff;
+  --color-signal-dark: #004ede;
+  --color-signal-soft: #eef4ff;
+  --color-signal-tint: rgb(56 125 255 / 0.12);
+
+  /* semantic (lighter bg / dark fg pairs from the palette) */
+  --color-ok: #229a16;
+  --color-ok-soft: #e9fcd4;
+  --color-warn: #aa7802;
+  --color-warn-soft: #fff7cd;
+  --color-bad: #d91e36;
+  --color-bad-soft: #fadee1;
+  --color-info: #0e83a7;
+  --color-info-soft: #d9f4fc;
+  --color-violet: #826af9;
+  --color-violet-soft: #efeaff;
+  --color-orange: #ff6c40;
+  --color-orange-soft: #fff2d4;
+
+  --shadow-z1: 0px 1px 2px rgb(145 158 171 / 0.16);
+  --shadow-z8: 0px 8px 16px rgb(145 158 171 / 0.16);
+  --shadow-z12: 0px 0px 2px rgb(145 158 171 / 0.2), 0px 12px 24px -4px rgb(145 158 171 / 0.12);
+  --shadow-z24: 0px 0px 2px rgb(145 158 171 / 0.24), -20px 20px 40px -4px rgb(145 158 171 / 0.24);
+  --shadow-card: 0 0 0 1px rgb(145 158 171 / 0.16), 0px 1px 2px rgb(145 158 171 / 0.16);
+  --shadow-button: 0px 8px 16px 0px rgb(56 125 255 / 0.24);
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { @apply bg-canvas text-ink font-sans text-[14px] leading-[1.45]; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-signal-tint); }
+  :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 4px; }
+  input, select, textarea, button { font: inherit; }
+}
+
+@utility field {
+    @apply w-full rounded-lg border border-line bg-well px-3 py-2 text-[14px] text-ink placeholder:text-ink-4
+           transition-[border-color,box-shadow] duration-150 outline-none
+           hover:border-ink-4/60 focus:border-signal focus:bg-paper focus:ring-3 focus:ring-signal-tint;
+  }
+
+@layer components {
+  select.field {
+    @apply appearance-none pr-8 bg-no-repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23637381' stroke-width='1.5' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.6rem center;
+  }
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 h-9 text-[14px] font-semibold
+           transition-[background-color,box-shadow,scale,color] duration-150 active:scale-[0.96] disabled:opacity-50 disabled:pointer-events-none select-none;
+  }
+
+@utility btn-primary { @apply btn bg-signal text-white shadow-button hover:bg-signal-dark; }
+
+@utility btn-ghost { @apply btn text-ink-2 hover:bg-hover hover:text-ink; }
+
+@utility btn-outline { @apply btn bg-paper text-ink-2 shadow-card hover:text-ink hover:bg-well; }
+
+@utility card { @apply rounded-xl bg-paper shadow-card; }
+
+@utility eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4; }
+
+@utility kbd { @apply rounded border border-line bg-paper px-1.5 text-[11px] font-semibold text-ink-3; }
+
+@keyframes slidein { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
