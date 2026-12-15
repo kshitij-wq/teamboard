@@ -1,49 +1,47 @@
 import Link from "next/link";
-import { cx } from "./ui";
+import { Sparkles } from "lucide-react";
+import { Avatar, describeChange, timeAgo } from "./ui";
 
 type Entry = { id: number; action: string; detail: string | null; source: string; createdAt: string; userName: string | null; issueKey: string | null; issueTitle: string | null };
 
-function hhmm(iso: string) {
-  const d = new Date(iso);
-  const today = new Date().toDateString() === d.toDateString();
-  return today ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
-}
-
-/** Team activity, rendered like `git log --oneline`. */
+/** What the team has been doing, in plain sentences. */
 export function ShipLog({ entries }: { entries: Entry[] }) {
   return (
-    <div className="overflow-hidden rounded-2xl bg-paper shadow-card">
-      <div className="flex items-center gap-2 border-b border-line-soft px-4 py-2.5">
-        <span className="flex gap-1.5"><i className="size-2.5 rounded-full bg-white/10" /><i className="size-2.5 rounded-full bg-white/10" /><i className="size-2.5 rounded-full bg-white/10" /></span>
-        <span className="ml-1 text-[13px] font-medium text-ink-2">Team activity</span>
-        <span className="ml-auto flex items-center gap-1.5 font-mono text-[11px] text-ink-4"><span className="size-1.5 animate-pulse rounded-full bg-ok-dot" /> live</span>
-      </div>
+    <section className="overflow-hidden rounded-2xl bg-paper shadow-card">
+      <header className="flex items-center justify-between border-b border-line-soft px-5 py-3.5">
+        <h2 className="display text-[24px] text-ink">Team activity</h2>
+        <span className="flex items-center gap-1.5 text-[12px] text-ink-4"><span className="size-1.5 animate-pulse rounded-full bg-ok-dot" /> Live</span>
+      </header>
       {entries.length === 0 ? (
-        <p className="px-4 py-6 font-mono text-[12px] text-ink-4">$ nothing shipped yet. be the first.</p>
+        <p className="px-5 py-6 text-[13px] text-ink-4">Nothing yet. Updates show up here as the team works.</p>
       ) : (
-        <ol className="max-h-[420px] space-y-0.5 overflow-y-auto px-2 py-2 font-mono text-[12px] leading-relaxed">
+        <ol className="max-h-[440px] overflow-y-auto px-2 py-2">
           {entries.map((e) => {
-            const who = e.source === "standup" ? "claude" : (e.userName ?? "someone").split(" ")[0].toLowerCase();
+            const fromStandup = e.source === "standup";
+            const who = fromStandup ? "Standup" : (e.userName ?? "Someone").split(" ")[0];
             const done = e.detail?.includes("→ Done");
-            const blocked = e.detail?.includes("→ Blocked");
-            const verb = e.action === "created" ? "+ new" : done ? "✓ done" : blocked ? "✕ blocked" : "~";
-            const verbCls = e.action === "created" ? "text-accent" : done ? "text-ok-dot" : blocked ? "text-bad-light" : "text-ink-4";
             return (
               <li key={e.id}>
-                <Link href={e.issueKey ? `/issues/${e.issueKey}` : "#"} className="flex items-baseline gap-2.5 rounded-md px-2 py-1 transition-colors hover:bg-hover">
-                  <span className="w-11 shrink-0 tabular-nums text-ink-4">{hhmm(e.createdAt)}</span>
-                  <span className={cx("w-14 shrink-0 truncate", e.source === "standup" ? "text-violet-ink" : "text-signal-light")}>{who}</span>
-                  <span className={cx("shrink-0", verbCls)}>{verb}</span>
-                  {e.issueKey && <span className="shrink-0 text-ink-2">{e.issueKey}</span>}
-                  <span className="min-w-0 truncate text-ink-3">
-                    {e.action === "created" ? e.issueTitle : done || blocked ? "" : e.detail}
-                  </span>
+                <Link href={e.issueKey ? `/issues/${e.issueKey}` : "#"} className="flex gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-hover">
+                  {fromStandup ? (
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ai-soft text-ai"><Sparkles size={13} /></span>
+                  ) : (
+                    <Avatar name={e.userName} size={28} />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] leading-snug text-ink-3">
+                      <span className="font-medium text-ink-2">{who}</span>{" "}
+                      <span className={done ? "text-ok-dot" : undefined}>{e.action === "created" ? "added a task" : describeChange(e.action, e.detail)}</span>
+                    </p>
+                    {e.issueTitle && <p className="mt-0.5 truncate text-[13px] text-ink">{e.issueTitle}</p>}
+                  </div>
+                  <span className="shrink-0 pt-0.5 text-[11.5px] text-ink-4">{timeAgo(e.createdAt)}</span>
                 </Link>
               </li>
             );
           })}
         </ol>
       )}
-    </div>
+    </section>
   );
 }

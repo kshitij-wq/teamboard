@@ -38,7 +38,7 @@ export default async function SettingsPage() {
           <div className="card divide-y divide-line-soft">
             {l.projects.map((p) => (
               <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
-                <span className="grid h-6 min-w-10 place-items-center rounded bg-white/[0.06] font-mono text-ink-2 px-1.5 type-body4 text-white">{p.key}</span>
+                <span className="grid h-6 min-w-10 place-items-center rounded bg-white/[0.06] text-ink-2 px-1.5 type-body4 text-white">{p.key}</span>
                 <span className="font-semibold text-ink">{p.name}</span>
                 <span className="truncate type-body3 text-ink-3">{p.description}</span>
               </div>

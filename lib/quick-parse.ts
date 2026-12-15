@@ -80,7 +80,7 @@ export function parseQuick(input: string, l: QuickLookups): Parsed {
   const conv = text.match(/^([a-z]+)(\([^)]*\))?!?:\s*/i);
   if (conv && TYPE[conv[1].toLowerCase()]) {
     out.type = TYPE[conv[1].toLowerCase()];
-    out.chips.push({ kind: "type", label: conv[1].toLowerCase() + (conv[2] ?? ""), ok: true });
+    out.chips.push({ kind: "type", label: ({ feature: "Feature", bug: "Bug", task: "Task", spike: "Research", improvement: "Improvement" } as Record<string, string>)[out.type], ok: true });
     text = text.slice(conv[0].length);
   }
 
@@ -105,17 +105,17 @@ export function parseQuick(input: string, l: QuickLookups): Parsed {
       out.chips.push({ kind: "env", label: ENV_LABEL[out.environment], ok: true });
     } else if (/^!{1,3}$/.test(tok) || (tok.startsWith("!") && PRIO[lower.slice(1)])) {
       out.priority = tok === "!!!" ? "urgent" : tok === "!!" ? "high" : tok === "!" ? "high" : PRIO[lower.slice(1)];
-      out.chips.push({ kind: "priority", label: ({ urgent: "P0 urgent", high: "P1 high", medium: "P2 medium", low: "P3 low" } as Record<string, string>)[out.priority!], ok: true });
+      out.chips.push({ kind: "priority", label: ({ urgent: "P0 · Urgent", high: "P1 · High", medium: "P2 · Medium", low: "P3 · Low" } as Record<string, string>)[out.priority!], ok: true });
     } else if (tok.startsWith(">") && STATUS[lower.slice(1)]) {
       out.status = STATUS[lower.slice(1)];
       out.chips.push({ kind: "status", label: STATUS_LABEL[out.status], ok: true });
     } else if (lower.startsWith("due:")) {
       const d = parseDue(tok.slice(4));
       if (d) out.dueDate = d;
-      out.chips.push({ kind: "due", label: d ?? tok, ok: !!d });
+      out.chips.push({ kind: "due", label: d ? new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : tok, ok: !!d });
     } else if (/^(\d{1,3})pts?$/i.test(tok) || /^pts?:\d{1,3}$/i.test(tok)) {
       out.points = Number(tok.match(/\d+/)![0]);
-      out.chips.push({ kind: "points", label: `${out.points} pt`, ok: true });
+      out.chips.push({ kind: "points", label: `${out.points}`, ok: true });
     } else if (/^\/[A-Za-z]{2,6}$/.test(tok)) {
       const p = l.projects.find((x) => x.key === tok.slice(1).toUpperCase());
       if (p) out.projectId = p.id;

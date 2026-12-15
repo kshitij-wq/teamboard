@@ -4,7 +4,7 @@ import { addCommentAction, patchIssue } from "@/app/actions";
 import { ENVIRONMENTS, PRIORITIES, STATUSES, TYPES } from "@/lib/constants";
 import type { Lookups } from "@/lib/queries";
 import type { Issue } from "@/lib/schema";
-import { Avatar, cx, dueState, EnvRail, PriorityIcon, SourceBadge, StatusDot, timeAgo, TypeIcon } from "./ui";
+import { Avatar, cx, describeChange, dueState, EnvRail, PriorityIcon, SourceBadge, StatusDot, timeAgo, TypeIcon } from "./ui";
 import { Sparkles } from "lucide-react";
 import { celebrate } from "@/lib/celebrate";
 
@@ -110,7 +110,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
                   </span>
                   <span>
                     <span className="font-semibold text-ink-2">{t.source === "standup" ? "Standup" : t.userName ?? "Someone"}</span>{" "}
-                    {t.action === "created" ? "created this task" : t.detail}
+                    {describeChange(t.action ?? "", t.detail ?? null)}
                     <span className="ml-2 text-ink-4">{timeAgo(t.createdAt)}</span>
                   </span>
                 </li>

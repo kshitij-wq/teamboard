@@ -70,7 +70,7 @@ export function PriorityIcon({ priority, withLabel }: { priority: string; withLa
   const p = PRIO_TAG[priority] ?? PRIO_TAG.medium;
   return (
     <span className="inline-flex items-center gap-1.5" title={`${label(PRIORITIES, priority)} priority`}>
-      <span className={cx("inline-flex h-[18px] min-w-[26px] items-center justify-center rounded px-1 font-mono text-[10.5px] font-semibold", p.cls)}>{p.tag}</span>
+      <span className={cx("inline-flex h-[18px] min-w-[24px] items-center justify-center rounded px-1 text-[11px] font-semibold tabular-nums", p.cls)}>{p.tag}</span>
       {withLabel ? <span className="text-ink-2">{label(PRIORITIES, priority)}</span> : <span className="sr-only">{label(PRIORITIES, priority)} priority</span>}
     </span>
   );
@@ -118,12 +118,12 @@ export function EnvRail({ env, compact }: { env: string; compact?: boolean }) {
 
 export function ClientChip({ name }: { name?: string | null }) {
   return name ? (
-    <span title={`Client: ${name}`} className="inline-flex h-5 max-w-[11rem] items-center truncate rounded-md bg-accent-soft px-1.5 font-mono text-[11px] text-accent-ink">
-      #{name.toLowerCase().replace(/[^a-z0-9]+/g, "")}
+    <span title={`Client: ${name}`} className="inline-flex h-5 max-w-[11rem] items-center truncate rounded-md bg-accent-soft px-1.5 text-[11.5px] font-medium text-accent-ink">
+      {name}
     </span>
   ) : (
-    <span title="Generic: for every client" className="inline-flex h-5 items-center rounded-md bg-white/[0.04] px-1.5 font-mono text-[11px] text-ink-4">
-      #generic
+    <span title="Not for a specific client" className="inline-flex h-5 items-center rounded-md bg-white/[0.05] px-1.5 text-[11.5px] font-medium text-ink-3">
+      Generic
     </span>
   );
 }
@@ -190,4 +190,28 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
       {children && <div className="mt-1 max-w-sm type-body3 text-ink-3">{children}</div>}
     </div>
   );
+}
+
+/** Plain-English version of an activity entry ("status In review → Done" → "moved to Done"). */
+export function describeChange(action: string, detail: string | null) {
+  if (action === "created") return "created this task";
+  if (!detail) return action;
+  const arrow = detail.match(/^(\w+) .* → (.+)$/);
+  if (arrow) {
+    const [, field, to] = arrow;
+    if (field === "status") return `moved to ${to}`;
+    if (field === "environment") return `deployed to ${to}`;
+    if (field === "priority") return `set priority to ${to}`;
+    if (field === "type") return `changed type to ${to}`;
+  }
+  const simple = detail.match(/^(client|deadline|points) → (.+)$/);
+  if (simple) {
+    const [, field, to] = simple;
+    if (field === "deadline") return `set the deadline to ${/^\d{4}-\d{2}-\d{2}$/.test(to) ? formatDue(to) : to}`;
+    if (field === "client") return to === "Generic" ? "marked as generic" : `set the client to ${to}`;
+    return `set points to ${to}`;
+  }
+  if (detail === "deadline cleared") return "removed the deadline";
+  if (detail === "client → Generic") return "marked as generic";
+  return detail; // "assigned to Rahul", "unassigned", "renamed to “…”", "edited the description"
 }

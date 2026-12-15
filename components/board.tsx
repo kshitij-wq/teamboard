@@ -18,13 +18,12 @@ function Card({ issue, overlay }: { issue: IssueRow; overlay?: boolean }) {
       overlay ? "rotate-[1.2deg] scale-[1.02] shadow-pop ring-1 ring-accent/40" : "hover:shadow-card-hover")}>
       <div className="flex items-center gap-2">
         <TypeIcon type={issue.type} size={13} />
-        <span className={cx("font-mono text-[11px]", done ? "text-ink-4 line-through" : "text-ink-4")}>{issue.key}</span>
+        <span className={cx("text-[12px] tabular-nums text-ink-4", done && "line-through")}>{issue.key}</span>
         <span className="ml-auto opacity-80"><PriorityIcon priority={issue.priority} /></span>
       </div>
       <p className={cx("mt-2 line-clamp-3 text-[13.5px] font-medium leading-snug", done ? "text-ink-3" : "text-ink")}>{issue.title}</p>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <ClientChip name={issue.clientName} />
-        {issue.points != null && <span className="inline-flex h-5 items-center rounded-md bg-white/[0.04] px-1.5 font-mono text-[11px] text-ink-3" title="Story points">{issue.points}pt</span>}
       </div>
       <div className="mt-3 flex items-center gap-2 border-t border-line-soft pt-2.5">
         <EnvRail env={issue.environment} compact />
@@ -52,13 +51,12 @@ const PRESET: Record<string, string> = { backlog: ">backlog", todo: "", in_progr
 
 function Column({ id, label, items }: { id: string; label: string; items: IssueRow[] }) {
   const { setNodeRef, isOver } = useDroppable({ id });
-  const points = items.reduce((n, i) => n + (i.points ?? 0), 0);
   return (
     <section className="flex w-[300px] shrink-0 flex-col">
       <header className="flex items-center gap-2 px-1.5 pb-3">
         <StatusDot status={id} />
         <h2 className="text-[13px] font-medium text-ink-2">{label}</h2>
-        <span className="font-mono text-[11px] text-ink-4 tabular-nums">{items.length}{points > 0 && ` · ${points}pt`}</span>
+        <span className="text-[12px] text-ink-4 tabular-nums">{items.length}</span>
         <button onClick={() => openCapture(PRESET[id] ?? "")} className="ml-auto grid size-7 place-items-center rounded-md text-ink-4 transition-colors hover:bg-hover hover:text-ink" aria-label={`New task in ${label}`}>
           <Plus size={15} strokeWidth={2} />
         </button>
@@ -72,8 +70,8 @@ function Column({ id, label, items }: { id: string; label: string; items: IssueR
       >
         {items.map((i) => <DraggableCard key={i.id} issue={i} />)}
         {items.length === 0 && (
-          <button onClick={() => openCapture(PRESET[id] ?? "")} className="rounded-xl border border-dashed border-line py-6 text-center font-mono text-[11px] text-ink-4 transition-colors hover:border-ink-4 hover:text-ink-3">
-            drop here · or press C
+          <button onClick={() => openCapture(PRESET[id] ?? "")} className="rounded-xl border border-dashed border-line py-6 text-center text-[12px] text-ink-4 transition-colors hover:border-ink-4 hover:text-ink-3">
+            Drop a task here
           </button>
         )}
       </div>

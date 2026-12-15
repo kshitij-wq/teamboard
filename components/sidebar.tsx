@@ -52,7 +52,7 @@ export function Sidebar({ me, projects, counts }: Props) {
       <div className="space-y-2 px-3">
         <button onClick={() => openCapture()} className="btn-accent w-full justify-between normal-case">
           <span className="inline-flex items-center gap-1.5"><Plus size={16} strokeWidth={2.5} /> New task</span>
-          <kbd className="rounded bg-black/15 px-1.5 font-mono text-[11px]">C</kbd>
+          <kbd className="rounded bg-black/15 px-1.5 text-[11px] font-semibold">C</kbd>
         </button>
         <form action="/issues" className="relative">
           <Search size={15} strokeWidth={2} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
@@ -89,13 +89,13 @@ export function Sidebar({ me, projects, counts }: Props) {
       </nav>
 
       <div className="mt-6 px-3">
-        <p className="px-2.5 pb-1.5 type-body4 uppercase tracking-[0.08em] text-white/40">Projects</p>
+        <p className="px-2.5 pb-1.5 text-[12px] font-medium text-white/40">Projects</p>
         <div className="space-y-0.5">
           {projects.map((p) => {
             const active = path.startsWith("/board") && activeProject === p.key;
             return (
               <Link key={p.key} href={`/board?project=${p.key}`} className={cx(item(active), "h-8 type-body3")}>
-                <span className="grid h-5 min-w-9 place-items-center rounded-md bg-white/[0.06] px-1 font-mono text-[10px] font-semibold tracking-wide text-ink-3">{p.key}</span>
+                <span className="grid h-5 min-w-9 place-items-center rounded-md bg-white/[0.06] px-1 text-[10.5px] font-semibold text-ink-3">{p.key}</span>
                 <span className="truncate">{p.name}</span>
               </Link>
             );

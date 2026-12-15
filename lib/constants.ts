@@ -11,7 +11,7 @@ export const ENVIRONMENTS = [
   { id: "local", label: "Local" },
   { id: "dev", label: "Dev" },
   { id: "demo", label: "Demo" },
-  { id: "production", label: "Prod" },
+  { id: "production", label: "Live" },
 ] as const;
 
 export const PRIORITIES = [

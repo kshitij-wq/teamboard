@@ -59,10 +59,10 @@
 /* dot-grid texture for hero areas */
 @utility bg-dots { background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px); background-size: 20px 20px; }
 /* overlineBold, uppercase */
-@utility eyebrow { @apply font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-ink-4; }
+@utility eyebrow { @apply text-[12px] font-medium text-ink-4; }
 /* editorial display face for big moments */
 @utility display { font-family: var(--font-display); font-style: italic; font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
-@utility kbd { @apply rounded border border-line bg-raised px-1.5 font-mono text-[11px] text-ink-3; }
+@utility kbd { @apply rounded border border-line bg-raised px-1.5 text-[11px] font-medium text-ink-3; }
 
 @keyframes slidein { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }

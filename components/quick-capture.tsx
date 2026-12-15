@@ -45,7 +45,7 @@ const CHIP_STYLE: Record<Chip["kind"], string> = {
   priority: "text-bad-light", status: "text-violet-ink", due: "text-sun", points: "text-ok-ink", project: "text-ink-2",
 };
 const CHIP_KEY: Record<Chip["kind"], string> = {
-  type: "type", assignee: "who", client: "client", env: "env", priority: "prio", status: "status", due: "due", points: "pts", project: "project",
+  type: "Type", assignee: "Assigned to", client: "Client", env: "Environment", priority: "Priority", status: "Status", due: "Due", points: "Points", project: "Project",
 };
 
 type Suggestion = { insert: string; label: string; hint?: string };
@@ -136,7 +136,7 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
   }, [value]);
 
   function submit(keepOpen: boolean, openAfter = false) {
-    if (!parsed.title) { setError("Add a title, e.g. “fix: okta callback @rahul ~dev”"); return; }
+    if (!parsed.title) { setError("Type what needs doing first."); return; }
     const { chips: _chips, ...fields } = parsed;
     void _chips;
     start(async () => {
@@ -179,20 +179,20 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
             onMouseDown={(e) => e.stopPropagation()}
             className="w-full max-w-[720px] overflow-hidden rounded-2xl bg-paper shadow-pop animate-[pop_160ms_cubic-bezier(0.2,0,0,1)]"
           >
-            <div className="flex items-center justify-between border-b border-line-soft px-5 py-2.5 font-mono text-[11px] text-ink-4">
-              <span>new task <span className="text-ink-3">→</span> <span className="text-ink-2">{project?.key ?? "—"}</span></span>
+            <div className="flex items-center justify-between border-b border-line-soft px-5 py-2.5 text-[12px] text-ink-4">
+              <span>New task in <span className="text-ink-2">{project?.name ?? "—"}</span></span>
               {made.length > 0 && (
                 <span className="flex items-center gap-1.5 text-ok-dot">
-                  ✓ {made.map((k) => <Link key={k} href={`/issues/${k}`} onClick={() => setOpen(false)} className="hover:underline">{k}</Link>)}
+                  ✓ Added {made.map((k) => <Link key={k} href={`/issues/${k}`} onClick={() => setOpen(false)} className="hover:underline">{k}</Link>)}
                 </span>
               )}
             </div>
 
             <div className="relative px-5 pt-4">
-              <span className="pointer-events-none absolute left-5 top-[22px] font-mono text-[17px] text-accent">›</span>
+              <span className="pointer-events-none absolute left-5 top-[22px] text-[18px] text-accent">+</span>
               <div className="relative ml-6 h-9 overflow-hidden">
-                <div aria-hidden className="pointer-events-none absolute inset-0 whitespace-pre font-mono text-[17px] leading-9" style={{ transform: `translateX(${-scroll}px)` }}>
-                  {value ? <Highlighted value={value} /> : <span className="text-ink-4">fix: okta callback @rahul #globex ~dev !high due:fri</span>}
+                <div aria-hidden className="pointer-events-none absolute inset-0 whitespace-pre text-[18px] leading-9" style={{ transform: `translateX(${-scroll}px)` }}>
+                  {value ? <Highlighted value={value} /> : <span className="text-ink-4">Fix the login page @priya #acme due:friday</span>}
                 </div>
                 <input
                   ref={input}
@@ -207,7 +207,7 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
                   spellCheck={false}
                   autoComplete="off"
                   aria-label="Describe the task"
-                  className="absolute inset-0 w-full bg-transparent font-mono text-[17px] leading-9 text-transparent caret-accent outline-none selection:bg-accent-soft selection:text-transparent"
+                  className="absolute inset-0 w-full bg-transparent text-[18px] leading-9 text-transparent caret-accent outline-none selection:bg-accent-soft selection:text-transparent"
                 />
               </div>
 
@@ -219,9 +219,9 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
                         onMouseDown={(e) => { e.preventDefault(); complete(s); }}
                         className={cx("flex w-full items-center gap-3 px-3 py-1.5 text-left", i === sel ? "bg-white/[0.06]" : "hover:bg-hover")}
                       >
-                        <span className={cx("font-mono text-[13px]", tokenClass(s.insert, false))}>{s.insert}</span>
+                        <span className={cx("text-[13px] font-medium", tokenClass(s.insert, false))}>{s.insert}</span>
                         <span className="text-[13px] text-ink-2">{s.label}</span>
-                        {s.hint && <span className="ml-auto truncate font-mono text-[11px] text-ink-4">{s.hint}</span>}
+                        {s.hint && <span className="ml-auto truncate text-[12px] text-ink-4">{s.hint}</span>}
                       </button>
                     </li>
                   ))}
@@ -232,37 +232,41 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
                 {parsed.title ? (
                   <span className="mr-1 max-w-full truncate text-[13px] font-medium text-ink">{parsed.title}</span>
                 ) : (
-                  <span className="text-[13px] text-ink-4">Type a title, then add details with the shorthand below.</span>
+                  <span className="text-[13px] text-ink-4">Type what needs doing. Add details with the shortcuts below, or skip them.</span>
                 )}
                 {parsed.chips.map((c, i) => (
                   <span
                     key={i}
                     className={cx(
-                      "inline-flex h-6 items-center gap-1.5 rounded-md border px-2 font-mono text-[11.5px]",
+                      "inline-flex h-6 items-center gap-1.5 rounded-md border px-2 text-[12px]",
                       c.ok ? "border-line bg-white/[0.03]" : "border-bad/50 bg-bad-soft text-bad-light",
                     )}
-                    title={c.ok ? undefined : "Not recognised — check the spelling"}
+                    title={c.ok ? undefined : "Not recognised. Check the spelling."}
                   >
                     <span className="text-ink-4">{CHIP_KEY[c.kind]}</span>
                     <span className={c.ok ? CHIP_STYLE[c.kind] : ""}>{c.ok ? c.label : `${c.label}?`}</span>
                   </span>
                 ))}
                 {parsed.description && (
-                  <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-line bg-white/[0.03] px-2 font-mono text-[11.5px]">
-                    <span className="text-ink-4">desc</span><span className="max-w-48 truncate text-ink-2">{parsed.description}</span>
+                  <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-line bg-white/[0.03] px-2 text-[12px]">
+                    <span className="text-ink-4">Notes</span><span className="max-w-48 truncate text-ink-2">{parsed.description}</span>
                   </span>
                 )}
               </div>
               {error && <p role="alert" className="mb-3 ml-6 text-[13px] text-bad-light">{error}</p>}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line-soft bg-well px-5 py-3 font-mono text-[11px] text-ink-4">
-              <span><span className="text-signal-light">@who</span> <span className="text-accent">#client</span> <span className="text-info-dot">~env</span> <span className="text-bad-light">!p1</span> <span className="text-violet-ink">&gt;status</span> <span className="text-sun">due:fri</span> <span className="text-ok-ink">3pt</span> <span className="text-ink-3">-- notes</span></span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line-soft bg-well px-5 py-3 text-[12px] text-ink-4">
+              <span className="flex flex-wrap gap-x-3 gap-y-1">
+                <span><span className="font-medium text-signal-light">@name</span> assign</span>
+                <span><span className="font-medium text-accent">#client</span> client</span>
+                <span><span className="font-medium text-info-dot">~demo</span> environment</span>
+                <span><span className="font-medium text-bad-light">!p1</span> priority</span>
+                <span><span className="font-medium text-sun">due:friday</span> deadline</span>
+              </span>
               <span className="ml-auto flex items-center gap-3">
-                <Link href="/issues/new" onClick={() => setOpen(false)} className="text-ink-3 underline decoration-dotted underline-offset-4 hover:text-ink">full form</Link>
-                <span><kbd className="kbd">tab</kbd> complete</span>
-                <span><kbd className="kbd">⇧↵</kbd> add another</span>
-                <span className="flex items-center gap-1"><kbd className="kbd inline-flex items-center"><CornerDownLeft size={10} /></kbd> {pending ? "creating…" : "create"}</span>
+                <Link href="/issues/new" onClick={() => setOpen(false)} className="text-ink-3 underline decoration-dotted underline-offset-4 hover:text-ink">Use the full form</Link>
+                <span className="flex items-center gap-1"><kbd className="kbd inline-flex items-center"><CornerDownLeft size={10} /></kbd> {pending ? "Adding…" : "Add"}</span>
               </span>
             </div>
           </div>
@@ -272,9 +276,9 @@ export function QuickCapture({ lookups }: { lookups: QuickLookups }) {
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl bg-raised px-4 py-3 shadow-pop animate-[pop_160ms_cubic-bezier(0.2,0,0,1)]" role="status">
           <Sparkles size={15} className="text-accent" />
-          <span className="text-[13px] text-ink-2"><span className="font-mono text-ink">{toast}</span> created</span>
+          <span className="text-[13px] text-ink-2">Task <span className="font-medium text-ink">{toast}</span> added</span>
           <Link href={`/issues/${toast}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:text-accent-hover">
-            open <ArrowUpRight size={13} />
+            Open <ArrowUpRight size={13} />
           </Link>
         </div>
       )}
