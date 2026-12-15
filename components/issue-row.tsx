@@ -10,7 +10,7 @@ export function IssueRow({ issue, showAssignee = true }: { issue: Row; showAssig
     >
       <PriorityIcon priority={issue.priority} />
       <StatusDot status={issue.status} />
-      <span className="text-[12px] tracking-[0.01em] font-medium text-ink-3 tabular-nums">{issue.key}</span>
+      <span className="type-caption tracking-[0.01em] text-ink-3 tabular-nums">{issue.key}</span>
       <span className="flex min-w-0 items-center gap-2">
         <TypeIcon type={issue.type} size={14} />
         <span className="truncate font-semibold text-ink group-hover:text-signal-dark">{issue.title}</span>

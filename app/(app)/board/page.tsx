@@ -20,7 +20,7 @@ export default async function BoardPage({ searchParams }: { searchParams: SP }) 
   return (
     <div className="flex h-dvh flex-col">
       <PageHeader title={project ? project.name : "Board"} sub={project ? project.description : "Drag tickets between columns to update status."}>
-        <Link href={`/board?${qs}`} className="btn-outline h-8 text-[13px]">{showBacklog ? "Hide backlog" : "Show backlog"}</Link>
+        <Link href={`/board?${qs}`} className="btn-outline btn-sm">{showBacklog ? "Hide backlog" : "Show backlog"}</Link>
       </PageHeader>
       <div className="px-8 pb-4">
         <Filters lookups={l} show={["project", "assignee", "client", "env", "type", "priority"]} />

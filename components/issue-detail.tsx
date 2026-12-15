@@ -21,14 +21,14 @@ type TimelineItem = {
 function Prop({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 py-1">
-      <span className="text-[13px] font-semibold text-ink-3">{label}</span>
+      <span className="type-subtitle2 text-ink-3">{label}</span>
       <div className="min-w-0">{children}</div>
     </div>
   );
 }
 
 const ghostSelect =
-  "field h-8 cursor-pointer border-transparent bg-transparent py-0 pl-2 text-[13px] font-semibold hover:border-line hover:bg-well";
+  "field h-8 cursor-pointer border-transparent bg-transparent py-0 pl-2 type-subtitle2 hover:border-line hover:bg-well";
 
 export function IssueDetail({ issue, lookups, timeline, meta }: {
   issue: Issue;
@@ -58,15 +58,15 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
             aria-label="Title"
             onBlur={(e) => e.target.value.trim() && e.target.value !== v.title && save({ title: e.target.value.trim() })}
             onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-            className="-mx-2 w-[calc(100%+1rem)] rounded-lg border border-transparent bg-transparent px-2 py-1 text-[24px] font-bold leading-tight tracking-[-0.015em] text-ink outline-none hover:border-line focus:border-signal focus:bg-paper"
+            className="-mx-2 w-[calc(100%+1rem)] rounded-lg border border-transparent bg-transparent px-2 py-1 type-h4 leading-tight tracking-[-0.015em] text-ink outline-none hover:border-line focus:border-signal focus:bg-paper"
           />
           <div className="mt-4">
             {editingDesc ? (
               <div className="space-y-2">
                 <textarea autoFocus value={desc} onChange={(e) => setDesc(e.target.value)} rows={10} className="field resize-y leading-relaxed" />
                 <div className="flex justify-end gap-2">
-                  <button className="btn-ghost h-8 text-[13px]" onClick={() => { setDesc(v.description); setEditingDesc(false); }}>Cancel</button>
-                  <button className="btn-primary h-8 text-[13px]" onClick={() => { save({ description: desc }); setEditingDesc(false); }}>Save</button>
+                  <button className="btn-ghost btn-sm" onClick={() => { setDesc(v.description); setEditingDesc(false); }}>Cancel</button>
+                  <button className="btn-primary btn-sm" onClick={() => { save({ description: desc }); setEditingDesc(false); }}>Save</button>
                 </div>
               </div>
             ) : (
@@ -82,7 +82,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
         </div>
 
         <section>
-          <h2 className="mb-3 text-[15px] font-bold text-ink">Activity</h2>
+          <h2 className="mb-3 type-subtitle1 text-ink">Activity</h2>
           <ol className="relative space-y-4 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-line">
             {timeline.map((t) =>
               t.kind === "comment" ? (
@@ -93,7 +93,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
                     <Avatar name={t.userName} size={24} className="relative ring-4 ring-canvas" />
                   )}
                   <div className="card min-w-0 flex-1 px-4 py-3">
-                    <p className="flex items-center gap-2 text-[13px]">
+                    <p className="flex items-center gap-2 type-body3">
                       <span className="font-semibold text-ink">{t.source === "standup" ? "Standup" : t.userName}</span>
                       <SourceBadge source={t.source} />
                       <span className="text-ink-4">{timeAgo(t.createdAt)}</span>
@@ -102,7 +102,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
                   </div>
                 </li>
               ) : (
-                <li key={`a${t.id}`} className="relative flex items-center gap-3 text-[13px] text-ink-3">
+                <li key={`a${t.id}`} className="relative flex items-center gap-3 type-body3 text-ink-3">
                   <span className="relative grid size-6 shrink-0 place-items-center">
                     <span className={cx("size-2 rounded-full ring-4 ring-canvas", t.source === "standup" ? "bg-ai" : "bg-ink-4")} />
                   </span>
@@ -136,8 +136,8 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
                 className="w-full resize-none border-0 bg-transparent px-2.5 py-1.5 outline-none placeholder:text-ink-4"
               />
               <div className="flex items-center justify-between px-1.5 pb-0.5">
-                <span className="text-[12px] text-ink-4"><kbd className="kbd">⌘</kbd> <kbd className="kbd">Enter</kbd> to send</span>
-                <button className="btn-primary h-8 text-[13px]" disabled={!comment.trim() || pending}>Comment</button>
+                <span className="type-caption text-ink-4"><kbd className="kbd">⌘</kbd> <kbd className="kbd">Enter</kbd> to send</span>
+                <button className="btn-primary btn-sm" disabled={!comment.trim() || pending}>Comment</button>
               </div>
             </div>
           </form>
@@ -155,7 +155,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
                 role="radio"
                 aria-checked={v.environment === e.id}
                 onClick={() => save({ environment: e.id })}
-                className={cx("rounded-md py-1.5 text-[12px] font-semibold transition-colors duration-150",
+                className={cx("rounded-md py-1.5 type-body5 transition-colors duration-150",
                   v.environment === e.id ? "bg-paper text-ink shadow-card" : "text-ink-3 hover:text-ink-2")}
               >
                 {e.label}
@@ -228,7 +228,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
               />
             </Prop>
           </div>
-          <div className="pt-2 text-[12px] text-ink-3">
+          <div className="pt-2 type-caption text-ink-3">
             <p className="py-1">Reported by <span className="font-semibold text-ink-2">{meta.reporterName ?? "Standup"}</span> · {timeAgo(issue.createdAt)}</p>
             <p className="py-1">Updated {timeAgo(v.updatedAt)}{pending && <span className="ml-1 text-signal">· saving…</span>}</p>
           </div>

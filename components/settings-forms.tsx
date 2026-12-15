@@ -19,8 +19,8 @@ export function MiniForm({
         {children}
         <button className="btn-primary h-9" disabled={pending}>{pending ? "…" : submit}</button>
       </div>
-      {state?.error && <p role="alert" className="mt-2 text-[13px] font-semibold text-bad">{state.error}</p>}
-      {state?.ok && <p className="mt-2 text-[13px] font-semibold text-ok">{state.ok}</p>}
+      {state?.error && <p role="alert" className="mt-2 type-subtitle2 text-bad">{state.error}</p>}
+      {state?.ok && <p className="mt-2 type-subtitle2 text-ok">{state.ok}</p>}
     </form>
   );
 }

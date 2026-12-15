@@ -13,8 +13,8 @@ function Section({ title, sub, children }: { title: string; sub: string; childre
   return (
     <section className="grid gap-6 border-t border-line-soft py-8 first:border-t-0 first:pt-2 lg:grid-cols-[280px_minmax(0,1fr)]">
       <div>
-        <h2 className="text-[16px] font-bold text-ink">{title}</h2>
-        <p className="mt-1 text-[13px] text-ink-3">{sub}</p>
+        <h2 className="type-subtitle1 text-ink">{title}</h2>
+        <p className="mt-1 type-body3 text-ink-3">{sub}</p>
       </div>
       <div className="min-w-0 space-y-4">{children}</div>
     </section>
@@ -38,9 +38,9 @@ export default async function SettingsPage() {
           <div className="card divide-y divide-line-soft">
             {l.projects.map((p) => (
               <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
-                <span className="grid h-6 min-w-10 place-items-center rounded bg-navy px-1.5 text-[11px] font-bold text-white">{p.key}</span>
+                <span className="grid h-6 min-w-10 place-items-center rounded bg-navy px-1.5 type-body4 text-white">{p.key}</span>
                 <span className="font-semibold text-ink">{p.name}</span>
-                <span className="truncate text-[13px] text-ink-3">{p.description}</span>
+                <span className="truncate type-body3 text-ink-3">{p.description}</span>
               </div>
             ))}
           </div>
@@ -68,9 +68,9 @@ export default async function SettingsPage() {
                 <Avatar name={u.name} size={28} />
                 <div className="min-w-0 flex-1 leading-tight">
                   <p className="font-semibold text-ink">{u.name}</p>
-                  <p className="text-[12px] text-ink-3">{u.email}{u.title ? ` · ${u.title}` : ""}</p>
+                  <p className="type-caption text-ink-3">{u.email}{u.title ? ` · ${u.title}` : ""}</p>
                 </div>
-                {u.role === "admin" && <span className="rounded bg-signal-soft px-1.5 py-0.5 text-[11px] font-bold text-signal-dark">Admin</span>}
+                {u.role === "admin" && <span className="rounded bg-signal-soft px-1.5 py-0.5 type-body4 text-signal-dark">Admin</span>}
               </div>
             ))}
           </div>
@@ -86,17 +86,17 @@ export default async function SettingsPage() {
         </Section>
 
         <Section title="Standup integration" sub="How Claude in your daily standup call writes updates into Teamboard.">
-          <div className="card space-y-4 p-5 text-[13.5px] text-ink-2">
+          <div className="card space-y-4 p-5 type-body3 text-ink-2">
             <div className="flex flex-wrap gap-2">
-              <span className={`rounded px-2 py-0.5 text-[12px] font-bold ${aiConfigured() ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
+              <span className={`rounded px-2 py-0.5 type-body4 ${aiConfigured() ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
                 ANTHROPIC_API_KEY {aiConfigured() ? "set" : "missing"}
               </span>
-              <span className={`rounded px-2 py-0.5 text-[12px] font-bold ${apiKeySet ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
+              <span className={`rounded px-2 py-0.5 type-body4 ${apiKeySet ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
                 TEAMBOARD_API_KEY {apiKeySet ? "set" : "missing"}
               </span>
             </div>
             <p>After the call, send the transcript to the standup endpoint. Teamboard asks Claude to match each speaker to a teammate and each update to a ticket, then posts standups, moves statuses and environments, and creates tickets for new work.</p>
-            <pre className="overflow-x-auto rounded-lg bg-navy-deep p-4 text-[12px] tracking-[0.01em] leading-relaxed text-[#DFEAFF]">{`curl -X POST ${origin}/api/standup \\
+            <pre className="overflow-x-auto rounded-lg bg-navy-deep p-4 type-caption tracking-[0.01em] leading-relaxed text-signal-700">{`curl -X POST ${origin}/api/standup \\
   -H "Authorization: Bearer $TEAMBOARD_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"meetingTitle":"Daily standup","transcript":"<full transcript>"}'`}</pre>

@@ -1,15 +1,12 @@
 import { Bug, CircleDot, FlaskConical, ListChecks, Sparkles, Wrench, CalendarClock, Building2, Globe2 } from "lucide-react";
 import { ENVIRONMENTS, PRIORITIES, STATUSES, TYPES, label, todayISO } from "@/lib/constants";
+import { customColors } from "@/lib/theme";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 export { cx };
 
-/* CompUp customColors — used for avatars so each teammate keeps a stable color */
-const AVATAR = [
-  ["#FFE16A", "#7A5B00"], ["#C6DAFF", "#002F85"], ["#AAF27F", "#08660D"], ["#FFC8DD", "#8A1C43"],
-  ["#A5E5F8", "#0E5E77"], ["#D0BFFF", "#3D2A99"], ["#FFBD98", "#8A3410"], ["#B5EAEA", "#1D5E5E"],
-  ["#F7D2FF", "#6E1A80"], ["#FFD6A5", "#7A4300"],
-];
+/* Avatars: theme.customColors (the light entries, which carry grey.800 text legibly) */
+const AVATAR = customColors.filter((c) => !["#FF6C40", "#297373", "#44b4a7", "#9E86FF", "#2CD9C5"].includes(c));
 function hash(s: string) {
   let h = 0;
   for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0;
@@ -28,12 +25,12 @@ export function Avatar({ name, size = 24, className }: { name?: string | null; s
         style={{ width: size, height: size }}
       />
     );
-  const [bg, fg] = AVATAR[hash(name) % AVATAR.length];
+  const bg = AVATAR[hash(name) % AVATAR.length];
   return (
     <span
       title={name}
-      className={cx("inline-grid shrink-0 place-items-center rounded-full font-bold", className)}
-      style={{ width: size, height: size, background: bg, color: fg, fontSize: Math.round(size * 0.4) }}
+      className={cx("inline-grid shrink-0 place-items-center rounded-full font-bold text-ink", className)}
+      style={{ width: size, height: size, background: bg, fontSize: Math.round(size * 0.4) }}
     >
       {initials(name)}
     </span>
@@ -55,7 +52,7 @@ export function StatusDot({ status, className }: { status: string; className?: s
 
 export function StatusPill({ status }: { status: string }) {
   return (
-    <span className={cx("inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-[12px] font-semibold", STATUS_STYLE[status]?.pill)}>
+    <span className={cx("inline-flex h-6 items-center gap-1.5 rounded-md px-2 type-body5", STATUS_STYLE[status]?.pill)}>
       <StatusDot status={status} className="size-3" />
       {label(STATUSES, status)}
     </span>
@@ -113,19 +110,19 @@ export function EnvRail({ env, compact }: { env: string; compact?: boolean }) {
           />
         ))}
       </span>
-      <span className={cx("text-[12px] font-semibold", ENV_TEXT[env])}>{label(ENVIRONMENTS, env)}</span>
+      <span className={cx("type-body5", ENV_TEXT[env])}>{label(ENVIRONMENTS, env)}</span>
     </span>
   );
 }
 
 export function ClientChip({ name }: { name?: string | null }) {
   return name ? (
-    <span className="inline-flex h-5 max-w-[11rem] items-center gap-1 truncate rounded-md bg-orange-soft px-1.5 text-[12px] font-bold text-orange-ink">
+    <span className="inline-flex h-5 max-w-[11rem] items-center gap-1 truncate rounded-md bg-orange-soft px-1.5 type-body4 text-ink-2">
       <Building2 size={12} strokeWidth={2} aria-hidden className="shrink-0 text-orange" />
       <span className="truncate">{name}</span>
     </span>
   ) : (
-    <span className="inline-flex h-5 items-center gap-1 rounded-md bg-signal-wash px-1.5 text-[12px] font-bold text-navy-light">
+    <span className="inline-flex h-5 items-center gap-1 rounded-md bg-signal-wash px-1.5 type-body4 text-navy-light">
       <Globe2 size={12} strokeWidth={2} aria-hidden />
       Generic
     </span>
@@ -156,7 +153,7 @@ export function DueDate({ due, status }: { due?: string | null; status?: string 
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 text-[12px] font-semibold tabular-nums",
+        "inline-flex items-center gap-1 type-body5 tabular-nums",
         s === "overdue" ? "text-bad" : s === "soon" ? "text-amber" : "text-ink-3",
       )}
       title={`Deadline ${due}`}
@@ -170,11 +167,11 @@ export function DueDate({ due, status }: { due?: string | null; status?: string 
 export function SourceBadge({ source }: { source: string }) {
   if (source === "standup" || source === "mixed")
     return (
-      <span className="inline-flex h-5 items-center gap-1 rounded-md bg-ai-soft px-1.5 text-[11px] font-bold text-ai" title="Captured from the standup meeting by Claude">
+      <span className="inline-flex h-5 items-center gap-1 rounded-md bg-ai-soft px-1.5 type-body4 text-ai" title="Captured from the standup meeting by Claude">
         <Sparkles size={11} strokeWidth={2.25} aria-hidden /> {source === "mixed" ? "Standup + edited" : "From standup"}
       </span>
     );
-  if (source === "api") return <span className="inline-flex h-5 items-center rounded bg-info-soft px-1.5 text-[11px] font-bold text-info">API</span>;
+  if (source === "api") return <span className="inline-flex h-5 items-center rounded bg-info-soft px-1.5 type-body4 text-info">API</span>;
   return null;
 }
 
@@ -191,7 +188,7 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
   return (
     <div className="grid place-items-center rounded-xl border border-dashed border-line px-6 py-12 text-center">
       <p className="font-semibold text-ink-2">{title}</p>
-      {children && <div className="mt-1 max-w-sm text-[13px] text-ink-3">{children}</div>}
+      {children && <div className="mt-1 max-w-sm type-body3 text-ink-3">{children}</div>}
     </div>
   );
 }

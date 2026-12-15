@@ -36,12 +36,12 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
       >
         <header className="flex items-start justify-between border-b border-line-soft px-6 py-5">
           <div>
-            <h2 className="flex items-center gap-2 text-[18px] font-bold text-ink">
+            <h2 className="flex items-center gap-2 type-h6 text-ink">
               <Sparkles size={18} className="text-ai" /> Import from meeting
             </h2>
-            <p className="mt-1 text-[13px] text-ink-3">Paste the standup transcript or notes. Claude matches people and tickets. Nothing is saved until you review it.</p>
+            <p className="mt-1 type-body3 text-ink-3">Paste the standup transcript or notes. Claude matches people and tickets. Nothing is saved until you review it.</p>
           </div>
-          <button onClick={() => setOpen(false)} className="btn-ghost h-8 px-2 text-[13px]">Close</button>
+          <button onClick={() => setOpen(false)} className="btn-ghost px-2 btn-sm">Close</button>
         </header>
 
         <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
@@ -49,7 +49,7 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
             <div className="space-y-4">
               <div className="rounded-xl bg-ok-soft p-4 text-ok">
                 <p className="flex items-center gap-2 font-bold"><Check size={18} strokeWidth={2.5} /> Standup applied</p>
-                <p className="mt-1 text-[13px]">{result.standups} updates posted · {result.updated.length} tickets updated · {result.created.length} tickets created</p>
+                <p className="mt-1 type-body3">{result.standups} updates posted · {result.updated.length} tickets updated · {result.created.length} tickets created</p>
               </div>
               {[["Updated", result.updated], ["Created", result.created]].map(([t, keys]) =>
                 (keys as string[]).length ? (
@@ -57,36 +57,36 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
                     <p className="eyebrow mb-1.5">{t as string}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {(keys as string[]).map((k) => (
-                        <Link key={k} href={`/issues/${k}`} className="rounded-md bg-hover px-2 py-1 text-[12px] tracking-[0.01em] font-semibold text-ink-2 hover:text-signal">{k}</Link>
+                        <Link key={k} href={`/issues/${k}`} className="rounded-md bg-hover px-2 py-1 type-body5 tracking-[0.01em] text-ink-2 hover:text-signal">{k}</Link>
                       ))}
                     </div>
                   </div>
                 ) : null,
               )}
-              {result.skipped.length > 0 && <p className="text-[13px] text-warn">Skipped: {result.skipped.join(", ")}</p>}
+              {result.skipped.length > 0 && <p className="type-body3 text-warn">Skipped: {result.skipped.join(", ")}</p>}
             </div>
           ) : !draft ? (
             <div className="space-y-4">
               <label className="block">
-                <span className="mb-1.5 block text-[13px] font-semibold text-ink-2">Meeting</span>
+                <span className="mb-1.5 block type-subtitle2 text-ink-2">Meeting</span>
                 <input value={title} onChange={(e) => setTitle(e.target.value)} className="field" />
               </label>
               <label className="block">
-                <span className="mb-1.5 block text-[13px] font-semibold text-ink-2">Transcript or notes</span>
+                <span className="mb-1.5 block type-subtitle2 text-ink-2">Transcript or notes</span>
                 <textarea
                   value={transcript}
                   onChange={(e) => setTranscript(e.target.value)}
                   rows={16}
                   placeholder={"Priya: Yesterday I finished the payroll export, it's on demo now for Acme. Today I'm starting the leave balance widget…\nRahul: Still stuck on the SSO callback, need staging creds from DevOps…"}
-                  className="field resize-y text-[12.5px] tracking-[0.01em] leading-relaxed"
+                  className="field resize-y type-caption tracking-[0.01em] leading-relaxed"
                 />
               </label>
               {!aiReady && (
-                <p className="rounded-lg bg-warn-soft px-3 py-2 text-[13px] font-semibold text-warn">
+                <p className="rounded-lg bg-warn-soft px-3 py-2 type-subtitle2 text-warn">
                   Set <code>ANTHROPIC_API_KEY</code> on the server to enable this.
                 </p>
               )}
-              {error && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 text-[13px] font-semibold text-bad">{error}</p>}
+              {error && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 type-subtitle2 text-bad">{error}</p>}
             </div>
           ) : (
             <div className="space-y-4">
@@ -102,7 +102,7 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
                       aria-label={`Remove ${nameOf(p.email)}`}
                     ><Trash2 size={15} /></button>
                   </div>
-                  <dl className="mt-3 grid gap-2 text-[13px]">
+                  <dl className="mt-3 grid gap-2 type-body3">
                     {(["yesterday", "today", "blockers"] as const).map((k) =>
                       p[k] ? (
                         <div key={k} className="grid grid-cols-[84px_1fr] gap-2">
@@ -115,11 +115,11 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
                   {p.items.length > 0 && (
                     <ul className="mt-3 space-y-1.5 border-t border-line-soft pt-3">
                       {p.items.map((it, ii) => (
-                        <li key={ii} className="flex items-start gap-2 text-[13px]">
+                        <li key={ii} className="flex items-start gap-2 type-body3">
                           {it.issueKey ? (
-                            <span className="mt-px rounded bg-signal-soft px-1.5 text-[11.5px] tracking-[0.01em] font-semibold text-signal-dark">{it.issueKey}</span>
+                            <span className="mt-px rounded bg-signal-soft px-1.5 type-body5 tracking-[0.01em] text-signal-dark">{it.issueKey}</span>
                           ) : (
-                            <span className="mt-px inline-flex items-center gap-0.5 rounded bg-ok-soft px-1.5 text-[11.5px] font-bold text-ok"><Plus size={11} strokeWidth={3} />New</span>
+                            <span className="mt-px inline-flex items-center gap-0.5 rounded bg-ok-soft px-1.5 type-body4 text-ok"><Plus size={11} strokeWidth={3} />New</span>
                           )}
                           <span className="min-w-0 flex-1">
                             <span className="font-semibold text-ink">{it.title}</span>
@@ -139,7 +139,7 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
                   )}
                 </div>
               ))}
-              {error && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 text-[13px] font-semibold text-bad">{error}</p>}
+              {error && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 type-subtitle2 text-bad">{error}</p>}
             </div>
           )}
         </div>

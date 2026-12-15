@@ -8,7 +8,7 @@ import { cx } from "./ui";
 function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <label className={cx("block", className)}>
-      <span className="mb-1.5 block text-[13px] font-semibold text-ink-2">{label}</span>
+      <span className="mb-1.5 block type-subtitle2 text-ink-2">{label}</span>
       {children}
     </label>
   );
@@ -26,7 +26,7 @@ export function IssueForm({ lookups, meId, defaults }: { lookups: Lookups; meId:
           autoFocus
           placeholder="What needs doing?"
           aria-label="Title"
-          className="w-full border-0 bg-transparent text-[22px] font-bold tracking-[-0.01em] text-ink outline-none placeholder:text-ink-4"
+          className="w-full border-0 bg-transparent type-h4 tracking-[-0.01em] text-ink outline-none placeholder:text-ink-4"
         />
         <textarea
           name="description"
@@ -35,7 +35,7 @@ export function IssueForm({ lookups, meId, defaults }: { lookups: Lookups; meId:
           aria-label="Description"
           className="field min-h-64 resize-y leading-relaxed"
         />
-        {state?.error && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 text-[13px] font-semibold text-bad">{state.error}</p>}
+        {state?.error && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 type-subtitle2 text-bad">{state.error}</p>}
         <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
           <button type="button" onClick={() => history.back()} className="btn-ghost">Cancel</button>
           <button className="btn-primary" disabled={pending}>{pending ? "Creating…" : "Create ticket"}</button>
@@ -82,7 +82,7 @@ export function IssueForm({ lookups, meId, defaults }: { lookups: Lookups; meId:
             {ENVIRONMENTS.map((e) => (
               <label key={e.id} className="cursor-pointer">
                 <input type="radio" name="environment" value={e.id} defaultChecked={e.id === "local"} className="peer sr-only" />
-                <span className="block rounded-md py-1.5 text-center text-[12px] font-semibold text-ink-3 transition-colors duration-150 peer-checked:bg-paper peer-checked:text-ink peer-checked:shadow-card peer-focus-visible:ring-2 peer-focus-visible:ring-signal">
+                <span className="block rounded-md py-1.5 text-center type-body5 text-ink-3 transition-colors duration-150 peer-checked:bg-paper peer-checked:text-ink peer-checked:shadow-card peer-focus-visible:ring-2 peer-focus-visible:ring-signal">
                   {e.label}
                 </span>
               </label>

@@ -40,10 +40,10 @@ export default async function Home() {
     <div className="mx-auto max-w-[1240px] px-8 pb-16 pt-7">
       <header className="mb-6">
         <p className="eyebrow">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="mt-1 text-[28px] font-bold tracking-[-0.02em] text-ink">
+        <h1 className="mt-1 type-h3 tracking-[-0.02em] text-ink">
           {greeting()}, {me.name.split(" ")[0]}
         </h1>
-        <p className="mt-1 text-[15px] text-ink-3">
+        <p className="mt-1 type-body2 text-ink-3">
           <span className="font-semibold text-ink-2 tabular-nums">{inProgress}</span> in progress
           <span className="mx-2 text-ink-4">·</span>
           <span className="font-semibold text-ink-2 tabular-nums">{active.length}</span> open on your plate
@@ -54,8 +54,8 @@ export default async function Home() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="card h-fit overflow-hidden">
           <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
-            <h2 className="text-[15px] font-bold text-ink">On your plate</h2>
-            <Link href="/board?assignee=me" className="inline-flex items-center gap-1 text-[13px] font-semibold text-signal hover:text-signal-dark">
+            <h2 className="type-subtitle1 text-ink">On your plate</h2>
+            <Link href="/board?assignee=me" className="inline-flex items-center gap-1 type-subtitle2 text-signal hover:text-signal-dark">
               Open on board <ArrowRight size={14} strokeWidth={2} />
             </Link>
           </div>
@@ -64,9 +64,9 @@ export default async function Home() {
           ) : (
             groups.map((g) => (
               <div key={g.s}>
-                <div className="flex items-center gap-2 bg-canvas px-4 py-1.5">
-                  <span className="text-[12px] font-bold text-ink-2">{g.label}</span>
-                  <span className="text-[12px] font-semibold text-ink-4 tabular-nums">{g.items.length}</span>
+                <div className="flex items-center gap-2 bg-grey-200 px-4 py-1.5">
+                  <span className="type-body4 text-ink-2">{g.label}</span>
+                  <span className="type-body5 text-ink-4 tabular-nums">{g.items.length}</span>
                 </div>
                 <div className="divide-y divide-line-soft">
                   {g.items.map((i) => <IssueRow key={i.id} issue={i} showAssignee={false} />)}
@@ -79,33 +79,33 @@ export default async function Home() {
         <aside className="space-y-6">
           <section className={`card p-4 ${myStandup ? "" : "ring-2 ring-orange/30"}`}>
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-bold text-ink">Your standup</h2>
-              {myStandup ? <SourceBadge source={myStandup.source} /> : <span className="text-[12px] font-semibold text-orange">Not posted</span>}
+              <h2 className="type-subtitle1 text-ink">Your standup</h2>
+              {myStandup ? <SourceBadge source={myStandup.source} /> : <span className="type-body5 text-orange">Not posted</span>}
             </div>
             {myStandup ? (
-              <dl className="mt-3 space-y-2.5 text-[13px]">
+              <dl className="mt-3 space-y-2.5 type-body3">
                 {myStandup.today && (<div><dt className="eyebrow">Today</dt><dd className="mt-0.5 whitespace-pre-line text-ink-2">{myStandup.today}</dd></div>)}
                 {myStandup.blockers && (<div><dt className="eyebrow text-bad">Blocked on</dt><dd className="mt-0.5 whitespace-pre-line text-ink-2">{myStandup.blockers}</dd></div>)}
               </dl>
             ) : (
-              <p className="mt-2 text-[13px] text-ink-3">
+              <p className="mt-2 type-body3 text-ink-3">
                 Post it here, or it’ll be filled in from the standup call once Claude processes the meeting.
               </p>
             )}
-            <Link href="/standup" className="btn-outline mt-3 h-8 w-full text-[13px]">{myStandup ? "Edit standup" : "Post standup"}</Link>
+            <Link href="/standup" className="btn-outline mt-3 w-full btn-sm">{myStandup ? "Edit standup" : "Post standup"}</Link>
           </section>
 
           <section className="card p-4">
-            <h2 className="text-[15px] font-bold text-ink">Deadlines this week</h2>
+            <h2 className="type-subtitle1 text-ink">Deadlines this week</h2>
             {deadlines.length === 0 ? (
-              <p className="mt-2 text-[13px] text-ink-3">No team deadlines in the next 7 days.</p>
+              <p className="mt-2 type-body3 text-ink-3">No team deadlines in the next 7 days.</p>
             ) : (
               <ul className="mt-2 -mx-2">
                 {deadlines.map((i) => (
                   <li key={i.id}>
                     <Link href={`/issues/${i.key}`} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-hover">
                       <Avatar name={i.assigneeName} size={20} />
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-2">{i.title}</span>
+                      <span className="min-w-0 flex-1 truncate type-subtitle2 text-ink-2">{i.title}</span>
                       <DueDate due={i.dueDate} status={i.status} />
                     </Link>
                   </li>
@@ -115,13 +115,13 @@ export default async function Home() {
           </section>
 
           <section className="card p-4">
-            <h2 className="text-[15px] font-bold text-ink">Team activity</h2>
+            <h2 className="type-subtitle1 text-ink">Team activity</h2>
             {feed.length === 0 ? (
-              <p className="mt-2 text-[13px] text-ink-3">Nothing yet.</p>
+              <p className="mt-2 type-body3 text-ink-3">Nothing yet.</p>
             ) : (
               <ol className="mt-3 space-y-3">
                 {feed.map((a) => (
-                  <li key={a.id} className="flex gap-2.5 text-[13px]">
+                  <li key={a.id} className="flex gap-2.5 type-body3">
                     {a.source === "standup" ? (
                       <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ai-soft text-ai"><Sparkles size={11} strokeWidth={2.25} /></span>
                     ) : (
@@ -135,7 +135,7 @@ export default async function Home() {
                           {a.action === "created" ? a.issueTitle : a.issueKey}
                         </Link>
                       )}
-                      <span className="block text-[12px] text-ink-4">{timeAgo(a.createdAt)}</span>
+                      <span className="block type-caption text-ink-4">{timeAgo(a.createdAt)}</span>
                     </p>
                   </li>
                 ))}

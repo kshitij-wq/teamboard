@@ -41,18 +41,18 @@ export function Sidebar({ me, projects, counts }: Props) {
 
   const item = (active: boolean) =>
     cx(
-      "group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[14px] font-semibold transition-colors duration-150",
+      "group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 type-subtitle2 transition-colors duration-150",
       active ? "bg-white/[0.10] text-white" : "text-white/65 hover:bg-white/[0.06] hover:text-white",
     );
 
   return (
-    <aside className="sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col bg-[linear-gradient(180deg,#1A2A4E_0%,#172441_100%)] text-white">
+    <aside className="sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col bg-[linear-gradient(180deg,var(--color-navy-mid)_0%,var(--color-navy-deep)_100%)] text-white">
       <div className="px-4 pb-4 pt-4"><Logo dark /></div>
 
       <div className="space-y-2 px-3">
         <Link href="/issues/new" className="btn-accent w-full justify-between">
           <span className="inline-flex items-center gap-1.5"><Plus size={16} strokeWidth={2.5} /> New ticket</span>
-          <kbd className="rounded bg-white/20 px-1.5 text-[11px] font-semibold">C</kbd>
+          <kbd className="rounded bg-white/20 px-1.5 type-body5">C</kbd>
         </Link>
         <form action="/issues" className="relative">
           <Search size={15} strokeWidth={2} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
@@ -60,9 +60,9 @@ export function Sidebar({ me, projects, counts }: Props) {
             id="global-search"
             name="q"
             placeholder="Search or CMP-12"
-            className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.06] pl-8 pr-8 text-[13px] text-white outline-none transition-[border-color,background-color] duration-150 placeholder:text-white/40 hover:border-white/20 focus:border-signal focus:bg-white/[0.10]"
+            className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.06] pl-8 pr-8 type-body3 text-white outline-none transition-[border-color,background-color] duration-150 placeholder:text-white/40 hover:border-white/20 focus:border-signal focus:bg-white/[0.10]"
           />
-          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-white/15 px-1.5 text-[11px] font-semibold text-white/50">/</kbd>
+          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-white/15 px-1.5 type-body5 text-white/50">/</kbd>
         </form>
       </div>
 
@@ -79,7 +79,7 @@ export function Sidebar({ me, projects, counts }: Props) {
                 badge === "•" ? (
                   <span className="size-2 rounded-full bg-orange" title="You haven’t posted today" />
                 ) : (
-                  <span className={cx("min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold tabular-nums",
+                  <span className={cx("min-w-5 rounded-full px-1.5 text-center type-body4 tabular-nums",
                     active ? "bg-signal text-white" : "bg-white/[0.12] text-white/80")}>{badge}</span>
                 )
               ) : null}
@@ -89,20 +89,20 @@ export function Sidebar({ me, projects, counts }: Props) {
       </nav>
 
       <div className="mt-6 px-3">
-        <p className="px-2.5 pb-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-white/40">Projects</p>
+        <p className="px-2.5 pb-1.5 type-body4 uppercase tracking-[0.08em] text-white/40">Projects</p>
         <div className="space-y-0.5">
           {projects.map((p) => {
             const active = path.startsWith("/board") && activeProject === p.key;
             return (
-              <Link key={p.key} href={`/board?project=${p.key}`} className={cx(item(active), "h-8 text-[13px]")}>
-                <span className="grid h-5 min-w-9 place-items-center rounded-md bg-signal/20 px-1 text-[10px] font-bold tracking-wide text-signal-pale">{p.key}</span>
+              <Link key={p.key} href={`/board?project=${p.key}`} className={cx(item(active), "h-8 type-body3")}>
+                <span className="grid h-5 min-w-9 place-items-center rounded-md bg-signal/20 px-1 type-overlineBold tracking-wide text-signal-pale">{p.key}</span>
                 <span className="truncate">{p.name}</span>
               </Link>
             );
           })}
         </div>
         {counts.blocked > 0 && (
-          <Link href="/issues?status=blocked" className="mt-4 flex items-center gap-2 rounded-lg bg-bad/[0.18] px-2.5 py-2 text-[13px] font-bold text-[#ED7A89] transition-colors duration-150 hover:bg-bad/25">
+          <Link href="/issues?status=blocked" className="mt-4 flex items-center gap-2 rounded-lg bg-bad/[0.18] px-2.5 py-2 type-body6 text-bad-light transition-colors duration-150 hover:bg-bad/25">
             <span className="size-2 rounded-full bg-bad" /> {counts.blocked} blocked {counts.blocked === 1 ? "ticket" : "tickets"}
           </Link>
         )}
@@ -115,8 +115,8 @@ export function Sidebar({ me, projects, counts }: Props) {
         <div className="mt-2 flex items-center gap-2.5 px-2.5">
           <Avatar name={me.name} size={30} />
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-[13px] font-bold text-white">{me.name}</p>
-            <p className="truncate text-[12px] text-white/50">{me.title || me.email}</p>
+            <p className="truncate type-body6 text-white">{me.name}</p>
+            <p className="truncate type-caption text-white/50">{me.title || me.email}</p>
           </div>
           <form action={logout}>
             <button className="grid size-8 place-items-center rounded-lg text-white/50 transition-colors duration-150 hover:bg-white/[0.08] hover:text-white" title="Sign out" aria-label="Sign out">

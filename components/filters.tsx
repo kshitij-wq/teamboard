@@ -41,7 +41,7 @@ export function Filters({ lookups, show }: { lookups: Lookups; show: Key[] }) {
               value={v}
               onChange={(e) => set(k, e.target.value)}
               className={cx(
-                "field h-8 w-auto cursor-pointer py-0 pl-2.5 text-[13px] font-semibold",
+                "field h-8 w-auto cursor-pointer py-0 pl-2.5 type-subtitle2",
                 v ? "border-signal/40 bg-signal-soft text-signal-dark" : "bg-paper text-ink-2",
               )}
             >
@@ -52,13 +52,13 @@ export function Filters({ lookups, show }: { lookups: Lookups; show: Key[] }) {
         );
       })}
       {sp.get("q") && (
-        <span className="inline-flex h-8 items-center gap-1 rounded-lg bg-signal-soft pl-2.5 pr-1 text-[13px] font-semibold text-signal-dark">
+        <span className="inline-flex h-8 items-center gap-1 rounded-lg bg-signal-soft pl-2.5 pr-1 type-subtitle2 text-signal-dark">
           “{sp.get("q")}”
           <button onClick={() => set("q", "")} className="grid size-6 place-items-center rounded hover:bg-signal-tint" aria-label="Clear search"><X size={13} /></button>
         </span>
       )}
       {activeCount > 0 && (
-        <button onClick={() => router.replace(path)} className="btn-ghost h-8 px-2 text-[13px]">Clear</button>
+        <button onClick={() => router.replace(path)} className="btn-ghost px-2 btn-sm">Clear</button>
       )}
     </div>
   );

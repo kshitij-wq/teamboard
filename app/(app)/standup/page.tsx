@@ -38,7 +38,7 @@ export default async function StandupPage({ searchParams }: { searchParams: Prom
       >
         <div className="flex items-center rounded-lg bg-paper shadow-card">
           <Link href={`/standup?date=${shift(date, -1)}`} className="grid size-9 place-items-center text-ink-3 hover:text-ink" aria-label="Previous day"><ChevronLeft size={16} /></Link>
-          <span className="min-w-36 text-center text-[13px] font-semibold text-ink-2 tabular-nums">{isToday ? "Today" : pretty}</span>
+          <span className="min-w-36 text-center type-subtitle2 text-ink-2 tabular-nums">{isToday ? "Today" : pretty}</span>
           <Link href={`/standup?date=${shift(date, 1)}`} className="grid size-9 place-items-center text-ink-3 hover:text-ink" aria-label="Next day"><ChevronRight size={16} /></Link>
         </div>
         <StandupImport date={date} users={l.users} aiReady={aiConfigured()} />
@@ -47,11 +47,11 @@ export default async function StandupPage({ searchParams }: { searchParams: Prom
       <div className="grid gap-6 px-8 lg:grid-cols-[360px_minmax(0,1fr)]">
         <section className="card h-fit p-5 lg:sticky lg:top-6">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-ink">Your update</h2>
+            <h2 className="type-subtitle1 text-ink">Your update</h2>
             {mine && <SourceBadge source={mine.source} />}
           </div>
           {mine && mine.source !== "web" && (
-            <p className="mb-3 rounded-lg bg-ai-soft px-3 py-2 text-[12.5px] text-ai">
+            <p className="mb-3 rounded-lg bg-ai-soft px-3 py-2 type-caption text-ai">
               Filled in from {mine.meetingTitle ?? "the standup meeting"}. Edit anything that’s off.
             </p>
           )}
@@ -61,10 +61,10 @@ export default async function StandupPage({ searchParams }: { searchParams: Prom
         <section className="space-y-3">
           {blockers.length > 0 && (
             <div className="rounded-xl bg-bad-soft p-4">
-              <p className="text-[13px] font-bold text-bad-ink">Needs help</p>
+              <p className="type-body6 text-bad-ink">Needs help</p>
               <ul className="mt-2 space-y-1.5">
                 {blockers.map((b) => (
-                  <li key={b.s.id} className="flex gap-2 text-[13px] text-bad-ink">
+                  <li key={b.s.id} className="flex gap-2 type-body3 text-bad-ink">
                     <span className="font-bold">{b.userName}:</span><span>{b.s.blockers}</span>
                   </li>
                 ))}
@@ -79,24 +79,24 @@ export default async function StandupPage({ searchParams }: { searchParams: Prom
                 <header className="flex items-center gap-3">
                   <Avatar name={u.name} size={32} />
                   <div className="min-w-0 flex-1 leading-tight">
-                    <p className="font-bold text-ink">{u.name}{u.id === me.id && <span className="ml-1.5 text-[12px] font-semibold text-ink-4">you</span>}</p>
-                    <p className="text-[12px] text-ink-3">{u.title || u.email}</p>
+                    <p className="font-bold text-ink">{u.name}{u.id === me.id && <span className="ml-1.5 type-body5 text-ink-4">you</span>}</p>
+                    <p className="type-caption text-ink-3">{u.title || u.email}</p>
                   </div>
-                  {e ? <SourceBadge source={e.source} /> : <span className="text-[12px] font-semibold text-ink-4">No update yet</span>}
+                  {e ? <SourceBadge source={e.source} /> : <span className="type-body5 text-ink-4">No update yet</span>}
                 </header>
                 {e && (
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div><p className="eyebrow">Since last standup</p><p className="mt-1 whitespace-pre-line text-[13.5px] text-ink-2">{e.yesterday || "—"}</p></div>
-                    <div><p className="eyebrow">Today</p><p className="mt-1 whitespace-pre-line text-[13.5px] text-ink-2">{e.today || "—"}</p></div>
+                    <div><p className="eyebrow">Since last standup</p><p className="mt-1 whitespace-pre-line type-body3 text-ink-2">{e.yesterday || "—"}</p></div>
+                    <div><p className="eyebrow">Today</p><p className="mt-1 whitespace-pre-line type-body3 text-ink-2">{e.today || "—"}</p></div>
                   </div>
                 )}
                 {theirs.length > 0 && (
                   <ul className="mt-3 flex flex-col gap-1 border-t border-line-soft pt-3">
                     {theirs.map((w) => (
                       <li key={w.id}>
-                        <Link href={`/issues/${w.key}`} className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1 text-[13px] hover:bg-hover">
+                        <Link href={`/issues/${w.key}`} className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1 type-body3 hover:bg-hover">
                           <StatusDot status={w.status} className="size-3" />
-                          <span className="text-[11.5px] tracking-[0.01em] text-ink-3">{w.key}</span>
+                          <span className="type-caption tracking-[0.01em] text-ink-3">{w.key}</span>
                           <span className="min-w-0 flex-1 truncate font-semibold text-ink-2">{w.title}</span>
                           <EnvRail env={w.environment} compact />
                         </Link>

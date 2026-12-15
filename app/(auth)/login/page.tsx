@@ -6,7 +6,7 @@ export const metadata = { title: "Sign in" };
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-[24px] font-bold tracking-[-0.01em] text-ink">Sign in</h1>
+      <h1 className="type-h4 tracking-[-0.01em] text-ink">Sign in</h1>
       <p className="mb-6 mt-1 text-ink-3">Welcome back. Pick up where standup left off.</p>
       <AuthForm
         action={login}

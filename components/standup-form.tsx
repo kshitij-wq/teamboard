@@ -14,12 +14,12 @@ export function StandupForm({ date, initial }: { date: string; initial?: { yeste
       <input type="hidden" name="date" value={date} />
       {fields.map((f) => (
         <label key={f.name} className="block">
-          <span className={`mb-1 block text-[13px] font-semibold ${f.name === "blockers" ? "text-bad" : "text-ink-2"}`}>{f.label}</span>
+          <span className={`mb-1 block type-subtitle2 ${f.name === "blockers" ? "text-bad" : "text-ink-2"}`}>{f.label}</span>
           <textarea name={f.name} defaultValue={initial?.[f.name] ?? ""} rows={f.name === "blockers" ? 1 : 2} placeholder={f.placeholder} className="field resize-y" />
         </label>
       ))}
       <div className="flex items-center justify-end gap-3">
-        {state?.ok && <span className="text-[13px] font-semibold text-ok">Saved</span>}
+        {state?.ok && <span className="type-subtitle2 text-ok">Saved</span>}
         <button className="btn-primary h-9" disabled={pending}>{pending ? "Saving…" : initial ? "Update" : "Post update"}</button>
       </div>
     </form>

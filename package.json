@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "seed": "tsx scripts/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "theme": "tsx scripts/gen-theme.ts",
+    "predev": "npm run theme",
+    "prebuild": "npm run theme"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

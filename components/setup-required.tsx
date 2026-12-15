@@ -36,20 +36,20 @@ export function SetupRequired({ problems, detail }: { problems: (ConfigProblem |
     <main className="grid min-h-dvh place-items-center bg-canvas px-6 py-16">
       <div className="w-full max-w-xl">
         <Logo />
-        <h1 className="mt-8 text-[24px] font-bold tracking-[-0.015em] text-ink">Almost there: finish setup</h1>
+        <h1 className="mt-8 type-h4 tracking-[-0.015em] text-ink">Almost there: finish setup</h1>
         <p className="mt-1 text-ink-3">Teamboard needs these settings before your team can sign in.</p>
         <ol className="mt-6 space-y-3">
           {problems.map((p, i) => (
             <li key={p} className="card flex gap-4 p-5">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-signal-soft text-[13px] font-bold text-signal-dark tabular-nums">{i + 1}</span>
-              <div className="min-w-0 text-[14px] leading-relaxed text-ink-2 [&_code]:rounded [&_code]:bg-hover [&_code]:px-1 [&_code]:text-[13px] [&_code]:text-ink">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-signal-soft type-body6 text-signal-dark tabular-nums">{i + 1}</span>
+              <div className="min-w-0 type-body3 leading-relaxed text-ink-2 [&_code]:rounded [&_code]:bg-hover [&_code]:px-1 [&_code]:text-ink">
                 <p className="font-bold text-ink">{STEPS[p].title}</p>
                 <p className="mt-1">{STEPS[p].body}</p>
               </div>
             </li>
           ))}
         </ol>
-        {detail && <p className="mt-4 break-words rounded-lg bg-bad-soft px-3 py-2 font-mono text-[12px] text-bad">{detail}</p>}
+        {detail && <p className="mt-4 break-words rounded-lg bg-bad-soft px-3 py-2 font-mono type-caption text-bad">{detail}</p>}
       </div>
     </main>
   );

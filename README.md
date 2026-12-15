@@ -44,8 +44,18 @@ Redeploy after changing variables. If something is missing, the app shows a setu
 
 Claude matches speakers to teammates and updates to existing tickets. Applying it posts each person's standup, changes status, environment, deadline and client where these were stated, adds the quote as a comment, and creates tickets for new work. Meeting imports never overwrite what someone typed by hand; they fill gaps or append.
 
+## Theme
+
+The look comes from the CompUp product theme, not hand-picked values:
+
+- `design/compup-mui-theme.ts`: the product's MUI theme, unchanged, for reference.
+- `lib/theme.ts`: the same values (palette, typography, shadows, customColors) without the MUI dependency. **Edit this to restyle the app.**
+- `scripts/gen-theme.ts` turns it into `app/theme.generated.css` (runs automatically before `dev` and `build`, or `npm run theme`). That gives Tailwind color tokens (`bg-navy`, `text-signal`, `bg-ok-soft` …), shadows, and one utility per theme type variant: `type-h4`, `type-subtitle1`, `type-body3`, `type-caption`, `type-button-medium` and so on.
+
+Components use only these tokens and type styles, so there are no stray hex values or font sizes.
+
 ## Stack
 
-Next.js 15 (App Router, server actions) · Tailwind v4 with CompUp tokens (`app/globals.css`) · Drizzle + Postgres (Supabase) · `@anthropic-ai/sdk` (Claude Opus 5.5, structured outputs) · dnd-kit.
+Next.js 15 (App Router, server actions) · Tailwind v4 with tokens generated from the CompUp theme · Drizzle + Postgres (Supabase) · `@anthropic-ai/sdk` (Claude Opus 5.5, structured outputs) · dnd-kit.
 
 Keyboard: `C` new ticket · `/` search · `B` board · `S` standup.

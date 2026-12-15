@@ -6,7 +6,7 @@ export const metadata = { title: "Create account" };
 export default function RegisterPage() {
   return (
     <>
-      <h1 className="text-[24px] font-bold tracking-[-0.01em] text-ink">Create your account</h1>
+      <h1 className="type-h4 tracking-[-0.01em] text-ink">Create your account</h1>
       <p className="mb-6 mt-1 text-ink-3">The first person to sign up becomes the admin.</p>
       <AuthForm
         action={register}

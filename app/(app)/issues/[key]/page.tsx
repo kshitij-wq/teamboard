@@ -16,7 +16,7 @@ export default async function IssuePage({ params }: { params: Promise<{ key: str
   const [l, timeline] = await Promise.all([lookups(), getIssueTimeline(row.issue.id)]);
   return (
     <div className="mx-auto max-w-[1200px] px-8 pb-16 pt-6">
-      <nav className="mb-4 flex items-center gap-1.5 text-[13px] font-semibold text-ink-3" aria-label="Breadcrumb">
+      <nav className="mb-4 flex items-center gap-1.5 type-subtitle2 text-ink-3" aria-label="Breadcrumb">
         <Link href={`/board?project=${row.projectKey}`} className="hover:text-ink">{row.projectName}</Link>
         <ChevronRight size={14} className="text-ink-4" />
         <span className="inline-flex items-center gap-1.5 text-ink-2"><TypeIcon type={row.issue.type} size={14} /><span className="tabular-nums">{row.key}</span></span>

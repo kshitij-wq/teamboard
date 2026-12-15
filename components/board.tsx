@@ -16,14 +16,14 @@ function Card({ issue, overlay }: { issue: IssueRow; overlay?: boolean }) {
       overlay ? "rotate-[1.5deg] shadow-z24" : "hover:shadow-card-hover")}>
       <div className="flex items-center gap-2">
         <TypeIcon type={issue.type} size={14} />
-        <span className="text-[11.5px] tracking-[0.01em] font-medium text-ink-3 tabular-nums">{issue.key}</span>
+        <span className="type-caption tracking-[0.01em] text-ink-3 tabular-nums">{issue.key}</span>
         <span className="ml-auto"><PriorityIcon priority={issue.priority} /></span>
       </div>
-      <p className="mt-1.5 line-clamp-3 text-[14px] font-semibold leading-snug text-ink">{issue.title}</p>
+      <p className="mt-1.5 line-clamp-3 type-subtitle2 leading-snug text-ink">{issue.title}</p>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <ClientChip name={issue.clientName} />
         {issue.points != null && (
-          <span className="inline-flex h-5 items-center rounded bg-hover px-1.5 text-[11px] font-bold text-ink-3 tabular-nums" title="Story points">{issue.points} pt</span>
+          <span className="inline-flex h-5 items-center rounded bg-hover px-1.5 type-body4 text-ink-3 tabular-nums" title="Story points">{issue.points} pt</span>
         )}
       </div>
       <div className="mt-3 flex items-center gap-2 border-t border-line-soft pt-2.5">
@@ -55,9 +55,9 @@ function Column({ id, label, items }: { id: string; label: string; items: IssueR
     <section className="flex w-[296px] shrink-0 flex-col">
       <header className="flex items-center gap-2 px-1 pb-2.5">
         <StatusDot status={id} />
-        <h2 className="text-[13px] font-bold text-ink-2">{label}</h2>
-        <span className="text-[13px] font-semibold text-ink-4 tabular-nums">{items.length}</span>
-        {points > 0 && <span className="text-[12px] text-ink-4 tabular-nums">· {points} pt</span>}
+        <h2 className="type-body6 text-ink-2">{label}</h2>
+        <span className="type-subtitle2 text-ink-4 tabular-nums">{items.length}</span>
+        {points > 0 && <span className="type-caption text-ink-4 tabular-nums">· {points} pt</span>}
         <Link href={`/issues/new?status=${id}`} className="ml-auto grid size-7 place-items-center rounded-md text-ink-4 hover:bg-hover hover:text-ink-2" aria-label={`New ticket in ${label}`}>
           <Plus size={15} strokeWidth={2} />
         </Link>
@@ -66,11 +66,11 @@ function Column({ id, label, items }: { id: string; label: string; items: IssueR
         ref={setNodeRef}
         className={cx(
           "flex min-h-40 flex-1 flex-col gap-2 rounded-xl p-1.5 transition-colors duration-150",
-          isOver ? "bg-signal-tint ring-2 ring-signal/40 ring-inset" : "bg-[rgb(145_158_171/0.12)]",
+          isOver ? "bg-signal-tint ring-2 ring-signal/40 ring-inset" : "bg-grey-200",
         )}
       >
         {items.map((i) => <DraggableCard key={i.id} issue={i} />)}
-        {items.length === 0 && <p className="py-6 text-center text-[12px] font-semibold text-ink-4">Drop tickets here</p>}
+        {items.length === 0 && <p className="py-6 text-center type-body5 text-ink-4">Drop tickets here</p>}
       </div>
     </section>
   );
