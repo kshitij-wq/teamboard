@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import bcrypt from "bcryptjs";
+import { users } from "@/lib/schema";
 import { databaseUrl } from "@/lib/config";
 import { ready } from "@/lib/db";
 import { listIssues, lookups, recentActivity, standupsFor } from "@/lib/queries";
@@ -47,6 +49,10 @@ export async function GET(req: Request) {
           timed("recentActivity", () => recentActivity(8)),
           timed("standupsFor", () => standupsFor(todayISO())),
           timed("count", () => db.execute(sql`select count(*)::int from teamboard.issues`)),
+          // what sign-in does: a parameterised query, the users lookup by email, and the password check
+          timed("paramQuery", () => db.execute(sql`select ${42}::int as n`)),
+          timed("usersByEmail", () => db.select({ id: users.id }).from(users).where(eq(users.email, "nobody@example.invalid"))),
+          timed("bcryptCompare", () => bcrypt.compare("not-the-password", "$2b$10$abcdefghijklmnopqrstuuJ8T3m1fGqQJ9hZ7eO0x3Yb1kZbqzW6y")),
         ]),
         new Promise<never>((_, rej) => setTimeout(() => rej(new Error("home-page queries did not finish within 25s")), 25000)),
       ]).catch((e) => [["all", e instanceof Error ? e.message : String(e)] as const]);
