@@ -26,7 +26,7 @@ export function StandupImport({ date, users, aiReady }: { date: string; users: {
     );
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-navy-deep/30 backdrop-blur-[2px]" onClick={() => !pending && setOpen(false)}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]" onClick={() => !pending && setOpen(false)}>
       <div
         role="dialog"
         aria-modal="true"

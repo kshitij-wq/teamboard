@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import { Filters } from "@/components/filters";
+import { NewTicketButton } from "@/components/new-ticket-button";
 import { IssueRow } from "@/components/issue-row";
 import { PageHeader } from "@/components/page-header";
 import { Empty, StatusDot } from "@/components/ui";
@@ -19,7 +19,7 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
   return (
     <div className="mx-auto max-w-[1240px] pb-16">
       <PageHeader title="All tickets" sub={<><span className="font-semibold text-ink-2 tabular-nums">{issues.length}</span> tickets{sp.q ? <> matching “{sp.q}”</> : null}</>}>
-        <Link href="/issues/new" className="btn-primary h-9"><Plus size={16} strokeWidth={2.25} /> New ticket</Link>
+        <NewTicketButton />
       </PageHeader>
       <div className="px-8 pb-4">
         <Filters lookups={l} show={["project", "status", "assignee", "client", "env", "type", "priority"]} />
@@ -31,7 +31,7 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
           <div className="card overflow-hidden">
             {groups.map((g) => (
               <div key={g.id}>
-                <div className="sticky top-0 z-10 flex items-center gap-2 border-y border-line-soft bg-grey-200/95 px-4 py-1.5 backdrop-blur first:border-t-0">
+                <div className="sticky top-0 z-10 flex items-center gap-2 border-y border-line-soft bg-well/95 px-4 py-2 backdrop-blur first:border-t-0">
                   <StatusDot status={g.id} className="size-3" />
                   <span className="type-body4 text-ink-2">{g.label}</span>
                   <span className="type-body5 text-ink-4 tabular-nums">{g.items.length}</span>

@@ -160,6 +160,37 @@ export async function patchIssue(issueId: number, patch: Record<string, unknown>
   return { ok: true };
 }
 
+/** Quick capture (⌘K / C): fields already parsed from one line of shorthand on the client. */
+const Quick = z.object({
+  title: z.string().trim().min(1, "Type what needs doing"),
+  description: z.string().optional(),
+  type: z.enum(typeIds as [string, ...string[]]).optional(),
+  status: z.enum(statusIds as [string, ...string[]]).optional(),
+  priority: z.enum(priorityIds as [string, ...string[]]).optional(),
+  environment: z.enum(envIds as [string, ...string[]]).optional(),
+  assigneeId: z.number().int().nullable().optional(),
+  clientId: z.number().int().nullable().optional(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  points: z.number().int().min(0).max(100).nullable().optional(),
+  projectId: z.number().int().optional(),
+});
+
+export async function quickCreate(input: unknown): Promise<{ key?: string; error?: string }> {
+  const me = await requireUser();
+  const parsed = Quick.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Couldn’t read that" };
+  const f = parsed.data;
+  const { projects } = await lookups();
+  const projectId = f.projectId ?? projects[0]?.id;
+  if (!projectId) return { error: "Create a project in Settings first" };
+  const created = await createIssue(
+    { ...f, projectId, assigneeId: f.assigneeId === undefined ? me.id : f.assigneeId, clientId: f.clientId ?? null },
+    me.id,
+  );
+  revalidatePath("/", "layout");
+  return { key: created.key };
+}
+
 export async function moveIssue(issueId: number, status: string, position: number) {
   const me = await requireUser();
   if (!statusIds.includes(status)) return { error: "Unknown status" };

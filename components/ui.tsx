@@ -1,4 +1,4 @@
-import { Bug, CircleDot, FlaskConical, ListChecks, Sparkles, Wrench, CalendarClock, Building2, Globe2 } from "lucide-react";
+import { Bug, CircleDot, FlaskConical, ListChecks, Sparkles, Wrench, CalendarClock } from "lucide-react";
 import { ENVIRONMENTS, PRIORITIES, STATUSES, TYPES, label, todayISO } from "@/lib/constants";
 import { customColors } from "@/lib/theme";
 
@@ -29,7 +29,7 @@ export function Avatar({ name, size = 24, className }: { name?: string | null; s
   return (
     <span
       title={name}
-      className={cx("inline-grid shrink-0 place-items-center rounded-full font-bold text-ink", className)}
+      className={cx("inline-grid shrink-0 place-items-center rounded-full font-semibold text-[#0B0B0D]", className)}
       style={{ width: size, height: size, background: bg, fontSize: Math.round(size * 0.4) }}
     >
       {initials(name)}
@@ -52,7 +52,7 @@ export function StatusDot({ status, className }: { status: string; className?: s
 
 export function StatusPill({ status }: { status: string }) {
   return (
-    <span className={cx("inline-flex h-6 items-center gap-1.5 rounded-md px-2 type-body5", STATUS_STYLE[status]?.pill)}>
+    <span className={cx("inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium", STATUS_STYLE[status]?.pill)}>
       <StatusDot status={status} className="size-3" />
       {label(STATUSES, status)}
     </span>
@@ -117,14 +117,12 @@ export function EnvRail({ env, compact }: { env: string; compact?: boolean }) {
 
 export function ClientChip({ name }: { name?: string | null }) {
   return name ? (
-    <span className="inline-flex h-5 max-w-[11rem] items-center gap-1 truncate rounded-md bg-orange-soft px-1.5 type-body4 text-ink-2">
-      <Building2 size={12} strokeWidth={2} aria-hidden className="shrink-0 text-orange" />
-      <span className="truncate">{name}</span>
+    <span title={`Client: ${name}`} className="inline-flex h-5 max-w-[11rem] items-center truncate rounded-md bg-accent-soft px-1.5 font-mono text-[11px] text-accent-ink">
+      #{name.toLowerCase().replace(/[^a-z0-9]+/g, "")}
     </span>
   ) : (
-    <span className="inline-flex h-5 items-center gap-1 rounded-md bg-signal-wash px-1.5 type-body4 text-navy-light">
-      <Globe2 size={12} strokeWidth={2} aria-hidden />
-      Generic
+    <span title="Generic: for every client" className="inline-flex h-5 items-center rounded-md bg-white/[0.04] px-1.5 font-mono text-[11px] text-ink-4">
+      #generic
     </span>
   );
 }

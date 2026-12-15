@@ -40,7 +40,7 @@ export function AuthForm({
       <button className="btn-primary h-10 w-full" disabled={pending}>{pending ? (submit === "Sign in" ? "Signing in…" : "Creating account…") : submit}</button>
       <p className="pt-2 text-center type-body3 text-ink-3">
         {footer.text}{" "}
-        <Link href={footer.href} className="font-semibold text-signal hover:text-signal-dark">{footer.link}</Link>
+        <Link href={footer.href} className="font-medium text-accent hover:text-accent-hover">{footer.link}</Link>
       </p>
     </form>
   );

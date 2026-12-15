@@ -1,148 +1,177 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { IssueRow } from "@/components/issue-row";
-import { Avatar, Empty, SourceBadge, DueDate, timeAgo } from "@/components/ui";
+import { ArrowUpRight } from "lucide-react";
+import { CaptureBar } from "@/components/capture-bar";
+import { PipelineLanes } from "@/components/pipeline-lanes";
+import { ShipLog } from "@/components/ship-log";
+import { StandupForm } from "@/components/standup-form";
+import { Avatar, cx, DueDate, EnvRail, PriorityIcon, SourceBadge, StatusDot } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { STATUSES, todayISO } from "@/lib/constants";
-import { listIssues, recentActivity, standupsFor } from "@/lib/queries";
+import { todayISO } from "@/lib/constants";
+import { listIssues, lookups, recentActivity, standupDates, standupsFor } from "@/lib/queries";
 
-export const metadata = { title: "My work" };
+export const metadata = { title: "Home" };
 
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+function hello(h: number) {
+  return h < 12 ? "gm" : h < 18 ? "hey" : "evening";
 }
+
+/** Consecutive weekdays with a standup, counting back from today (or the last weekday if today isn't posted yet). */
+function streak(dates: string[]) {
+  const have = new Set(dates);
+  const d = new Date();
+  const iso = () => todayISO(d);
+  const step = () => { do d.setDate(d.getDate() - 1); while (d.getDay() === 0 || d.getDay() === 6); };
+  if (d.getDay() === 0 || d.getDay() === 6 || !have.has(iso())) step();
+  let n = 0;
+  while (have.has(iso())) { n++; step(); }
+  return n;
+}
+
+function plural(n: number, one: string, many = one + "s") { return `${n} ${n === 1 ? one : many}`; }
+
+const ORDER: Record<string, number> = { blocked: 0, in_progress: 1, in_review: 2, todo: 3, backlog: 4 };
 
 export default async function Home() {
   const me = await requireUser();
   const today = todayISO();
-  const [mine, all, feed, todays] = await Promise.all([
-    listIssues({ assignee: "me" }, me.id),
+  const [all, feed, todays, dates, l] = await Promise.all([
     listIssues({}),
-    recentActivity(8),
+    recentActivity(16),
     standupsFor(today),
+    standupDates(me.id),
+    lookups(),
   ]);
 
-  const active = mine.filter((i) => i.status !== "done");
-  const groups = (["in_progress", "in_review", "blocked", "todo", "backlog"] as const)
-    .map((s) => ({ s, label: STATUSES.find((x) => x.id === s)!.label, items: active.filter((i) => i.status === s) }))
-    .filter((g) => g.items.length);
-  const weekAhead = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-  const deadlines = all
-    .filter((i) => i.dueDate && i.status !== "done" && i.dueDate <= weekAhead)
-    .sort((a, b) => a.dueDate!.localeCompare(b.dueDate!))
-    .slice(0, 8);
+  const mine = all.filter((i) => i.assigneeId === me.id && i.status !== "done").sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
+  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+  const weekAhead = todayISO(new Date(Date.now() + 7 * 86400000));
+  const shipped = all.filter((i) => i.status === "done" && i.updatedAt >= weekAgo).length;
+  const dueSoon = all.filter((i) => i.dueDate && i.status !== "done" && i.dueDate <= weekAhead).length;
   const myStandup = todays.find((t) => t.s.userId === me.id)?.s;
-  const inProgress = active.filter((i) => i.status === "in_progress").length;
-  const overdue = active.filter((i) => i.dueDate && i.dueDate < today).length;
+  const posted = new Set(todays.map((t) => t.s.userId));
+  const days = streak(dates);
 
+  const doing = mine.filter((i) => i.status === "in_progress").length;
+  const review = mine.filter((i) => i.status === "in_review").length;
+  const blocked = mine.filter((i) => i.status === "blocked").length;
+  const summary =
+    mine.length === 0
+      ? "Your queue is empty. Pick something up, or press C to capture a new ticket."
+      : `${doing ? `${plural(doing, "thing")} in flight` : "Nothing in flight yet"}${review ? `, ${review} waiting on review` : ""}${blocked ? `, and ${blocked} blocked` : ", nothing blocked"}.`;
+
+  const now = new Date();
   return (
-    <div className="mx-auto max-w-[1240px] px-8 pb-16 pt-7">
-      <header className="mb-6">
-        <p className="eyebrow">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="mt-1 type-h3 tracking-[-0.02em] text-ink">
-          {greeting()}, {me.name.split(" ")[0]}
-        </h1>
-        <p className="mt-1 type-body2 text-ink-3">
-          <span className="font-semibold text-ink-2 tabular-nums">{inProgress}</span> in progress
-          <span className="mx-2 text-ink-4">·</span>
-          <span className="font-semibold text-ink-2 tabular-nums">{active.length}</span> open on your plate
-          {overdue > 0 && (<><span className="mx-2 text-ink-4">·</span><span className="font-semibold text-bad tabular-nums">{overdue} overdue</span></>)}
-        </p>
-      </header>
+    <div className="relative">
+      {/* hero glow */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(60%_80%_at_20%_0%,rgb(255_108_64/0.14),transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-dots [mask-image:linear-gradient(to_bottom,black,transparent)]" />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="card h-fit overflow-hidden">
-          <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
-            <h2 className="type-subtitle1 text-ink">On your plate</h2>
-            <Link href="/board?assignee=me" className="inline-flex items-center gap-1 type-subtitle2 text-signal hover:text-signal-dark">
-              Open on board <ArrowRight size={14} strokeWidth={2} />
-            </Link>
+      <div className="relative mx-auto max-w-[1320px] px-10 pb-20 pt-12">
+        <header className="flex flex-wrap items-end justify-between gap-8">
+          <div className="min-w-0">
+            <p className="eyebrow">
+              {now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).toLowerCase()} · {l.users.length} on the team
+            </p>
+            <h1 className="display mt-3 text-[64px] text-ink">
+              {hello(now.getHours())}, <span className="bg-gradient-to-r from-sun to-accent bg-clip-text pr-2 text-transparent">{me.name.split(" ")[0]}</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-[16px] text-ink-3">{summary}</p>
           </div>
-          {groups.length === 0 ? (
-            <div className="p-6"><Empty title="Nothing assigned to you">Pick something up from the <Link className="font-semibold text-signal" href="/board">board</Link>, or press <kbd className="kbd">C</kbd> to create a ticket.</Empty></div>
-          ) : (
-            groups.map((g) => (
-              <div key={g.s}>
-                <div className="flex items-center gap-2 bg-grey-200 px-4 py-1.5">
-                  <span className="type-body4 text-ink-2">{g.label}</span>
-                  <span className="type-body5 text-ink-4 tabular-nums">{g.items.length}</span>
-                </div>
-                <div className="divide-y divide-line-soft">
-                  {g.items.map((i) => <IssueRow key={i.id} issue={i} showAssignee={false} />)}
-                </div>
+
+          <dl className="flex gap-3">
+            {[
+              { k: "standup streak", v: days, unit: days === 1 ? "day" : "days", icon: "🔥", cls: days ? "text-sun" : "text-ink-4" },
+              { k: "shipped this week", v: shipped, unit: "team", icon: "🚀", cls: shipped ? "text-ok-dot" : "text-ink-4" },
+              { k: "due in 7 days", v: dueSoon, unit: "tickets", icon: "⏳", cls: dueSoon ? "text-accent" : "text-ink-4" },
+            ].map((s) => (
+              <div key={s.k} className="min-w-[132px] rounded-2xl bg-paper/80 px-4 py-3 shadow-card backdrop-blur">
+                <dt className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-4"><span aria-hidden>{s.icon}</span>{s.k}</dt>
+                <dd className="mt-1.5 flex items-baseline gap-1.5">
+                  <span className={cx("font-mono text-[28px] font-medium leading-none tabular-nums", s.cls)}>{s.v}</span>
+                  <span className="text-[12px] text-ink-4">{s.unit}</span>
+                </dd>
               </div>
-            ))
-          )}
+            ))}
+          </dl>
+        </header>
+
+        <div className="mt-8"><CaptureBar /></div>
+
+        <section className="mt-10">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="display text-[28px] text-ink">The pipeline</h2>
+            <p className="font-mono text-[11px] text-ink-4">local → dev → demo → prod</p>
+          </div>
+          <PipelineLanes issues={all} />
         </section>
 
-        <aside className="space-y-6">
-          <section className={`card p-4 ${myStandup ? "" : "ring-2 ring-orange/30"}`}>
-            <div className="flex items-center justify-between">
-              <h2 className="type-subtitle1 text-ink">Your standup</h2>
-              {myStandup ? <SourceBadge source={myStandup.source} /> : <span className="type-body5 text-orange">Not posted</span>}
+        <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <section>
+            <div className="mb-3 flex items-baseline justify-between">
+              <h2 className="display text-[28px] text-ink">Your queue</h2>
+              <Link href="/board?assignee=me" className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-4 hover:text-accent">
+                open board <ArrowUpRight size={12} />
+              </Link>
             </div>
-            {myStandup ? (
-              <dl className="mt-3 space-y-2.5 type-body3">
-                {myStandup.today && (<div><dt className="eyebrow">Today</dt><dd className="mt-0.5 whitespace-pre-line text-ink-2">{myStandup.today}</dd></div>)}
-                {myStandup.blockers && (<div><dt className="eyebrow text-bad">Blocked on</dt><dd className="mt-0.5 whitespace-pre-line text-ink-2">{myStandup.blockers}</dd></div>)}
-              </dl>
-            ) : (
-              <p className="mt-2 type-body3 text-ink-3">
-                Post it here, or it’ll be filled in from the standup call once Claude processes the meeting.
-              </p>
-            )}
-            <Link href="/standup" className="btn-outline mt-3 w-full btn-sm">{myStandup ? "Edit standup" : "Post standup"}</Link>
+            <div className="overflow-hidden rounded-2xl bg-paper shadow-card">
+              {mine.length === 0 ? (
+                <div className="px-6 py-14 text-center">
+                  <p className="display text-[26px] text-ink-2">Inbox zero.</p>
+                  <p className="mt-1 text-[13px] text-ink-4">Press <kbd className="kbd">C</kbd> to capture something, or grab a ticket from the board.</p>
+                </div>
+              ) : (
+                <ul className="divide-y divide-line-soft">
+                  {mine.map((i) => (
+                    <li key={i.id}>
+                      <Link href={`/issues/${i.key}`} className="group grid grid-cols-[14px_16px_68px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-hover">
+                        <StatusDot status={i.status} />
+                        <PriorityIcon priority={i.priority} />
+                        <span className="font-mono text-[11.5px] text-ink-4">{i.key}</span>
+                        <span className="truncate text-[14px] text-ink-2 group-hover:text-ink">{i.title}</span>
+                        <span className="flex items-center gap-4">
+                          {i.clientName && <span className="hidden font-mono text-[11px] text-accent/80 md:inline">#{i.clientName.toLowerCase().replace(/\s+/g, "")}</span>}
+                          <span className="hidden w-[96px] lg:inline-flex"><EnvRail env={i.environment} compact /></span>
+                          <span className="w-[70px] text-right"><DueDate due={i.dueDate} status={i.status} /></span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </section>
 
-          <section className="card p-4">
-            <h2 className="type-subtitle1 text-ink">Deadlines this week</h2>
-            {deadlines.length === 0 ? (
-              <p className="mt-2 type-body3 text-ink-3">No team deadlines in the next 7 days.</p>
-            ) : (
-              <ul className="mt-2 -mx-2">
-                {deadlines.map((i) => (
-                  <li key={i.id}>
-                    <Link href={`/issues/${i.key}`} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-hover">
-                      <Avatar name={i.assigneeName} size={20} />
-                      <span className="min-w-0 flex-1 truncate type-subtitle2 text-ink-2">{i.title}</span>
-                      <DueDate due={i.dueDate} status={i.status} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="card p-4">
-            <h2 className="type-subtitle1 text-ink">Team activity</h2>
-            {feed.length === 0 ? (
-              <p className="mt-2 type-body3 text-ink-3">Nothing yet.</p>
-            ) : (
-              <ol className="mt-3 space-y-3">
-                {feed.map((a) => (
-                  <li key={a.id} className="flex gap-2.5 type-body3">
-                    {a.source === "standup" ? (
-                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ai-soft text-ai"><Sparkles size={11} strokeWidth={2.25} /></span>
-                    ) : (
-                      <Avatar name={a.userName} size={20} />
-                    )}
-                    <p className="min-w-0 leading-snug text-ink-3">
-                      <span className="font-semibold text-ink-2">{a.source === "standup" ? "Standup" : a.userName ?? "Someone"}</span>{" "}
-                      {a.action === "created" ? "created" : a.detail ?? a.action}{" "}
-                      {a.issueKey && (
-                        <Link href={`/issues/${a.issueKey}`} className="font-semibold text-ink-2 hover:text-signal">
-                          {a.action === "created" ? a.issueTitle : a.issueKey}
-                        </Link>
-                      )}
-                      <span className="block type-caption text-ink-4">{timeAgo(a.createdAt)}</span>
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        </aside>
+          <aside className="space-y-6">
+            <section className={cx("rounded-2xl bg-paper p-5 shadow-card", !myStandup && "ring-1 ring-accent/30")}>
+              <div className="flex items-center justify-between">
+                <h2 className="display text-[24px] text-ink">Standup</h2>
+                {myStandup ? <SourceBadge source={myStandup.source} /> : <span className="font-mono text-[11px] text-accent">not posted</span>}
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <div className="flex -space-x-1.5">
+                  {l.users.slice(0, 8).map((u) => (
+                    <span key={u.id} className={cx("rounded-full ring-2 ring-paper", !posted.has(u.id) && "opacity-30 grayscale")}>
+                      <Avatar name={u.name} size={22} />
+                    </span>
+                  ))}
+                </div>
+                <span className="font-mono text-[11px] text-ink-4">{posted.size}/{l.users.length} posted</span>
+              </div>
+              <div className="mt-4">
+                {myStandup ? (
+                  <div className="space-y-2.5 text-[13px]">
+                    {myStandup.today && <div><p className="eyebrow">today</p><p className="mt-0.5 whitespace-pre-line text-ink-2">{myStandup.today}</p></div>}
+                    {myStandup.blockers && <div><p className="eyebrow !text-bad-light">blocked on</p><p className="mt-0.5 whitespace-pre-line text-ink-2">{myStandup.blockers}</p></div>}
+                    <Link href="/standup" className="mt-2 inline-flex font-mono text-[11px] text-ink-4 hover:text-accent">edit →</Link>
+                  </div>
+                ) : (
+                  <StandupForm date={today} compact />
+                )}
+              </div>
+            </section>
+            <ShipLog entries={feed} />
+          </aside>
+        </div>
       </div>
     </div>
   );

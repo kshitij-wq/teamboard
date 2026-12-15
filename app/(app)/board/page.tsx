@@ -19,7 +19,7 @@ export default async function BoardPage({ searchParams }: { searchParams: SP }) 
   if (!showBacklog) qs.set("backlog", "1");
   return (
     <div className="flex h-dvh flex-col">
-      <PageHeader title={project ? project.name : "Board"} sub={project ? project.description : "Drag tickets between columns to update status."}>
+      <PageHeader title={project ? project.name : "Board"} sub={project?.description || <>Drag to move · <kbd className="kbd">C</kbd> to capture · drop on Done for a little celebration</>}>
         <Link href={`/board?${qs}`} className="btn-outline btn-sm">{showBacklog ? "Hide backlog" : "Show backlog"}</Link>
       </PageHeader>
       <div className="px-8 pb-4">

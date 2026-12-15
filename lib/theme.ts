@@ -118,3 +118,29 @@ export const components = {
   buttonTextTransform: "capitalize",
   containedShadow: "0px 8px 16px 0px rgba(56, 125, 255, 0.24)",
 } as const;
+
+/**
+ * Teamboard is dark-only (charcoal). The product theme's DarkTheme keeps light surfaces and dark text,
+ * so these surfaces are Teamboard's own extension; every accent still comes from Palette above.
+ */
+export const Dark = {
+  canvas: "#09090B",      // charcoal black
+  sidebar: "#0C0C0E",
+  paper: "#121215",       // cards, panels
+  raised: "#18181C",      // inputs, popovers, hovered cards
+  well: "#0E0E11",        // board columns, grouped rows
+  line: "rgba(255, 255, 255, 0.07)",
+  lineSoft: "rgba(255, 255, 255, 0.045)",
+  hover: "rgba(255, 255, 255, 0.035)",
+  selected: "rgba(255, 255, 255, 0.06)",
+  text: { primary: "#EDEDEF", secondary: "#B4B4BB", muted: "#7C7C86", faint: "#4E4E57" },
+  /* signature accents come from the CompUp mark: ember (orange.main) + sun (logo yellow) */
+  accent: Palette.orange.main, accentHover: Palette.orange.base, accentInk: Palette.orange.light, accentSoft: "rgba(255, 108, 64, 0.14)",
+  sun: "#F6C344",
+  shadow: {
+    card: "inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.6)",
+    cardHover: "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.11), 0 16px 40px -12px rgba(0, 0, 0, 0.8)",
+    pop: "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.09), 0 32px 80px -16px rgba(0, 0, 0, 0.9)",
+    glow: "0 0 0 1px rgba(255, 108, 64, 0.5), 0 8px 24px -6px rgba(255, 108, 64, 0.45)",
+  },
+} as const;

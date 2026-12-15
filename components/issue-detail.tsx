@@ -6,6 +6,7 @@ import type { Lookups } from "@/lib/queries";
 import type { Issue } from "@/lib/schema";
 import { Avatar, cx, dueState, EnvRail, PriorityIcon, SourceBadge, StatusDot, timeAgo, TypeIcon } from "./ui";
 import { Sparkles } from "lucide-react";
+import { celebrate } from "@/lib/celebrate";
 
 type TimelineItem = {
   kind: "comment" | "activity";
@@ -43,6 +44,7 @@ export function IssueDetail({ issue, lookups, timeline, meta }: {
   const [comment, setComment] = useState("");
 
   function save(patch: Partial<Issue>) {
+    if (patch.status === "done" && v.status !== "done") celebrate();
     setV((p) => ({ ...p, ...patch }));
     start(async () => { await patchIssue(issue.id, patch as Record<string, unknown>); });
   }

@@ -4,33 +4,36 @@
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { Palette as P, shadows, typography, components } from "../lib/theme";
+import { Palette as P, Dark as D, shadows, typography, components } from "../lib/theme";
 
 /** Semantic names used in components → the exact theme path they come from. */
+/* Dark-only: charcoal surfaces (lib/theme.ts Dark) + the product palette. On black, text-coloured accents use
+   the palette's `.light` shades and tinted backgrounds use its alpha steps (`300`/`400`). */
 const colors: Record<string, string> = {
-  // text (palette.text + grey)
-  ink: P.text.primary, "ink-2": P.grey["700"], "ink-3": P.text.secondary, "ink-4": P.text.disabled,
+  // text
+  ink: D.text.primary, "ink-2": D.text.secondary, "ink-3": D.text.muted, "ink-4": D.text.faint,
   // surfaces
-  canvas: P.background.default, paper: P.background.paper, well: P.grey["100"], "grey-200": P.grey["200"], "grey-300": P.grey["300"],
-  line: P.divider, "line-soft": P.action.selected, hover: P.action.hover, selected: P.action.selected,
-  // brand: primary.main is navy (MUI contained buttons), primary.base is the blue accent
-  navy: P.primary.main, "navy-deep": P.secondary.main, "navy-mid": P.secondary.dark, "navy-light": P.secondary.light,
-  signal: P.primary.base, "signal-light": P.primary.light, "signal-dark": P.primary.dark, "signal-darker": P.primary.darker,
-  "signal-soft": P.primary.soft, "signal-tint": P.primary.lightBase, "signal-wash": P.primary.A100, "signal-pale": P.primary.lighter,
+  canvas: D.canvas, sidebar: D.sidebar, paper: D.paper, raised: D.raised, well: D.well, "grey-200": D.well, "grey-300": D.raised,
+  line: D.line, "line-soft": D.lineSoft, hover: D.hover, selected: D.selected,
+  // brand — on dark, primary actions use primary.base (blue); "navy" names kept so components don't change
+  accent: D.accent, "accent-hover": D.accentHover, "accent-ink": D.accentInk, "accent-soft": D.accentSoft, sun: D.sun,
+  navy: D.accent, "navy-deep": D.accentHover, "navy-mid": D.raised, "navy-light": D.text.secondary,
+  signal: P.primary.base, "signal-light": P.primary.light, "signal-dark": P.primary.light, "signal-darker": P.primary.lighter,
+  "signal-soft": P.primary["300"], "signal-tint": P.primary["400"], "signal-wash": P.primary["200"], "signal-pale": P.primary.lighter,
   "signal-100": P.primary["100"], "signal-700": P.primary["700"],
   // semantic
-  ok: P.success.dark, "ok-ink": P.success.main, "ok-dot": P.success.base, "ok-soft": P.success.lighter,
-  warn: P.warning.darker, "warn-dot": P.warning.base, "warn-soft": P.warning.lighter, amber: P.warning.strong,
-  bad: P.error.base, "bad-ink": P.error.main, "bad-light": P.error.light, "bad-soft": P.error.lighter,
-  info: P.info.darker, "info-dot": P.info.main, "info-soft": P.info.lighter,
-  violet: P.purple.main, "violet-ink": P.purple.dark, "violet-soft": P.purple["200"],
-  orange: P.orange.main, "orange-light": P.orange.light, "orange-soft": P.orange.lighter,
-  ai: P.purple.dark, "ai-soft": P.purple["200"],
+  ok: P.success.base, "ok-ink": P.success.light, "ok-dot": P.success.base, "ok-soft": P.success["300"],
+  warn: P.warning.light, "warn-dot": P.warning.base, "warn-soft": P.warning["300"], amber: D.sun,
+  bad: P.error.base, "bad-ink": P.error.light, "bad-light": P.error.light, "bad-soft": P.error["300"],
+  info: P.info.light, "info-dot": P.info.base, "info-soft": P.info["300"],
+  violet: P.purple.base, "violet-ink": P.purple.light, "violet-soft": P.purple["400"],
+  orange: P.orange.main, "orange-light": P.orange.light, "orange-soft": P.orange["400"],
+  ai: P.purple.light, "ai-soft": P.purple["400"],
 };
 
 const shadowTokens: Record<string, string> = {
-  z1: shadows[1], z8: shadows[2], z12: shadows[3], z16: shadows[4], z24: shadows[9],
-  card: shadows[10], "card-hover": shadows[4], button: components.containedShadow,
+  z1: D.shadow.card, z8: D.shadow.card, z12: D.shadow.cardHover, z16: D.shadow.cardHover, z24: D.shadow.pop,
+  card: D.shadow.card, "card-hover": D.shadow.cardHover, pop: D.shadow.pop, glow: D.shadow.glow, button: D.shadow.glow,
 };
 
 const gradients: Record<string, string> = {

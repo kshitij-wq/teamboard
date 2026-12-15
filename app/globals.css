@@ -3,53 +3,66 @@
 @import "./theme.generated.css";
 
 @theme {
-  --font-sans: var(--font-source), "Source Sans Pro", "Open Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: var(--font-instrument), "Iowan Old Style", Georgia, serif;
 }
 
 @layer base {
-  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; color-scheme: dark; }
   /* theme body3: 14px / 400 */
-  body { @apply bg-canvas text-ink font-sans type-body3 leading-[1.5]; }
+  body { @apply bg-canvas text-ink font-sans type-body3 leading-[1.5] tracking-[-0.006em]; font-feature-settings: "ss01", "cv11"; }
+  /* faint film grain over the charcoal so large dark areas don't look flat */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: 0.035; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
-  ::selection { background: var(--color-signal-tint); }
-  :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--color-accent-soft); color: var(--color-ink); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.08); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgb(255 255 255 / 0.16); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
   input, select, textarea, button { font: inherit; }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--color-signal); }
 }
 
 @utility field {
-  @apply w-full rounded-lg border border-line bg-paper px-3 py-2 type-body3 text-ink placeholder:text-ink-4
+  @apply w-full rounded-lg border border-line bg-raised px-3 py-2 type-body3 text-ink placeholder:text-ink-4
          transition-[border-color,box-shadow] duration-150 outline-none
-         hover:border-ink-4 focus:border-signal focus:ring-3 focus:ring-signal-tint;
+         hover:border-ink-4 focus:border-accent/70 focus:ring-3 focus:ring-accent-soft;
 }
 
 @layer components {
   select.field {
     @apply appearance-none pr-8 bg-no-repeat;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23637381' stroke-width='1.5' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A919B' stroke-width='1.5' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-position: right 0.6rem center;
   }
 }
 
 /* MUI Button per theme: radius spacing(1)=8px, capitalize, button-medium type */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-button px-4 h-9 type-button-medium capitalize
+  @apply inline-flex items-center justify-center gap-1.5 rounded-button px-4 h-9 type-button-medium
          transition-[background-color,box-shadow,scale,color] duration-150 active:scale-[0.96]
          disabled:opacity-50 disabled:pointer-events-none select-none;
 }
 /* contained primary = primary.main (navy) + contained shadow; hover → primary.main per globalStyles, deepened to secondary.main */
-@utility btn-primary { @apply btn bg-navy text-white shadow-button hover:bg-navy-deep; }
+@utility btn-primary { @apply btn bg-accent text-[#140804] shadow-glow hover:bg-accent-hover; }
 /* accent CTA in primary.base blue */
-@utility btn-accent { @apply btn bg-signal text-white shadow-button hover:bg-signal-dark; }
+@utility btn-accent { @apply btn bg-accent text-[#140804] shadow-glow hover:bg-accent-hover; }
 @utility btn-ghost { @apply btn text-ink-3 hover:bg-hover hover:text-ink; }
-@utility btn-outline { @apply btn bg-paper text-ink-2 border border-line hover:bg-hover hover:border-ink-4 hover:text-ink; }
+@utility btn-outline { @apply btn bg-raised text-ink-2 border border-line hover:border-ink-4 hover:text-ink; }
 @utility btn-sm { @apply h-8 px-3 type-button-small; }
 @utility card { @apply rounded-2xl bg-paper shadow-card; }
+/* dot-grid texture for hero areas */
+@utility bg-dots { background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px); background-size: 20px 20px; }
 /* overlineBold, uppercase */
-@utility eyebrow { @apply type-overlineBold uppercase tracking-[0.08em] text-ink-4; }
-@utility kbd { @apply rounded border border-line bg-paper px-1.5 type-body5 text-ink-3; }
+@utility eyebrow { @apply font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-ink-4; }
+/* editorial display face for big moments */
+@utility display { font-family: var(--font-display); font-style: italic; font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
+@utility kbd { @apply rounded border border-line bg-raised px-1.5 font-mono text-[11px] text-ink-3; }
 
 @keyframes slidein { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
@@ -62,3 +75,4 @@
 @keyframes tb-caret { 50% { opacity: 0; } }
 .tb-caret { animation: tb-caret 1s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { .tb-line { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }

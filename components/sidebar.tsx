@@ -6,6 +6,7 @@ import { House, KanbanSquare, ListTodo, MessagesSquare, Settings, Plus, LogOut, 
 import { Avatar, cx } from "./ui";
 import { Logo } from "./logo";
 import { logout } from "@/app/actions";
+import { openCapture } from "@/lib/celebrate";
 
 type Props = {
   me: { name: string; email: string; title: string | null };
@@ -30,7 +31,6 @@ export function Sidebar({ me, projects, counts }: Props) {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (e.metaKey || e.ctrlKey || e.altKey || t.closest("input,textarea,select,[contenteditable]")) return;
-      if (e.key === "c") { e.preventDefault(); router.push("/issues/new"); }
       if (e.key === "/") { e.preventDefault(); document.getElementById("global-search")?.focus(); }
       if (e.key === "b") router.push("/board");
       if (e.key === "s") router.push("/standup");
@@ -46,21 +46,21 @@ export function Sidebar({ me, projects, counts }: Props) {
     );
 
   return (
-    <aside className="sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col bg-[linear-gradient(180deg,var(--color-navy-mid)_0%,var(--color-navy-deep)_100%)] text-white">
+    <aside className="sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col border-r border-line-soft bg-sidebar text-white">
       <div className="px-4 pb-4 pt-4"><Logo dark /></div>
 
       <div className="space-y-2 px-3">
-        <Link href="/issues/new" className="btn-accent w-full justify-between">
+        <button onClick={() => openCapture()} className="btn-accent w-full justify-between normal-case">
           <span className="inline-flex items-center gap-1.5"><Plus size={16} strokeWidth={2.5} /> New ticket</span>
-          <kbd className="rounded bg-white/20 px-1.5 type-body5">C</kbd>
-        </Link>
+          <kbd className="rounded bg-black/15 px-1.5 font-mono text-[11px]">C</kbd>
+        </button>
         <form action="/issues" className="relative">
           <Search size={15} strokeWidth={2} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
           <input
             id="global-search"
             name="q"
             placeholder="Search or CMP-12"
-            className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.06] pl-8 pr-8 type-body3 text-white outline-none transition-[border-color,background-color] duration-150 placeholder:text-white/40 hover:border-white/20 focus:border-signal focus:bg-white/[0.10]"
+            className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.06] pl-8 pr-8 type-body3 text-white outline-none transition-[border-color,background-color] duration-150 placeholder:text-white/40 hover:border-white/20 focus:border-accent/60 focus:bg-white/[0.08]"
           />
           <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-white/15 px-1.5 type-body5 text-white/50">/</kbd>
         </form>
@@ -72,15 +72,15 @@ export function Sidebar({ me, projects, counts }: Props) {
           const badge = href === "/" ? counts.mine : href === "/standup" && counts.standupMissing ? "•" : null;
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined} className={item(active)}>
-              {active && <span className="absolute -left-3 top-1.5 h-6 w-[3px] rounded-r-full bg-signal" aria-hidden />}
-              <Icon size={17} strokeWidth={active ? 2.25 : 1.75} className={active ? "text-signal-light" : "text-white/50 group-hover:text-white/80"} />
+              {active && <span className="absolute -left-3 top-1.5 h-6 w-[3px] rounded-r-full bg-accent shadow-[0_0_12px_rgb(255_108_64/0.7)]" aria-hidden />}
+              <Icon size={17} strokeWidth={active ? 2.25 : 1.75} className={active ? "text-accent" : "text-white/45 group-hover:text-white/80"} />
               <span className="flex-1">{label}</span>
               {badge ? (
                 badge === "•" ? (
                   <span className="size-2 rounded-full bg-orange" title="You haven’t posted today" />
                 ) : (
                   <span className={cx("min-w-5 rounded-full px-1.5 text-center type-body4 tabular-nums",
-                    active ? "bg-signal text-white" : "bg-white/[0.12] text-white/80")}>{badge}</span>
+                    active ? "bg-accent text-[#140804]" : "bg-white/[0.08] text-white/70")}>{badge}</span>
                 )
               ) : null}
             </Link>
@@ -95,7 +95,7 @@ export function Sidebar({ me, projects, counts }: Props) {
             const active = path.startsWith("/board") && activeProject === p.key;
             return (
               <Link key={p.key} href={`/board?project=${p.key}`} className={cx(item(active), "h-8 type-body3")}>
-                <span className="grid h-5 min-w-9 place-items-center rounded-md bg-signal/20 px-1 type-overlineBold tracking-wide text-signal-pale">{p.key}</span>
+                <span className="grid h-5 min-w-9 place-items-center rounded-md bg-white/[0.06] px-1 font-mono text-[10px] font-semibold tracking-wide text-ink-3">{p.key}</span>
                 <span className="truncate">{p.name}</span>
               </Link>
             );
@@ -110,7 +110,7 @@ export function Sidebar({ me, projects, counts }: Props) {
 
       <div className="mt-auto border-t border-white/10 p-3">
         <Link href="/settings" aria-current={path.startsWith("/settings") ? "page" : undefined} className={item(path.startsWith("/settings"))}>
-          <Settings size={17} strokeWidth={1.75} className={path.startsWith("/settings") ? "text-signal-light" : "text-white/50"} /> Settings
+          <Settings size={17} strokeWidth={1.75} className={path.startsWith("/settings") ? "text-accent" : "text-white/45"} /> Settings
         </Link>
         <div className="mt-2 flex items-center gap-2.5 px-2.5">
           <Avatar name={me.name} size={30} />

@@ -17,7 +17,7 @@ function Track({ at, travel }: { at: number; travel?: boolean }) {
         className="absolute left-1.5 top-[5px] h-[2px] rounded-full bg-gradient-to-r from-ink-4 via-info-dot to-amber"
         style={{ width: `calc(${pct}% - 0.75rem * ${pct / 100})`, ...(at === 3 ? { backgroundImage: "linear-gradient(90deg,var(--color-ink-4),var(--color-info-dot),var(--color-amber),var(--color-ok-dot))" } : {}) }}
       />
-      {travel && <span className="tb-travel absolute top-[1px] size-2.5 rounded-full bg-white shadow-[0_0_12px_3px_rgb(113_163_255/0.8)]" style={{ ["--tb-to" as string]: `${pct}%` }} />}
+      {travel && <span className="tb-travel absolute top-[1px] size-2.5 rounded-full bg-white shadow-[0_0_12px_3px_rgb(255_108_64/0.8)]" style={{ ["--tb-to" as string]: `${pct}%` }} />}
       <ol className="relative flex justify-between">
         {STAGES.map((s, i) => (
           <li key={s} className="flex flex-col items-center">
@@ -49,7 +49,7 @@ export function AuthShowcase() {
     <section className="relative hidden overflow-hidden bg-black text-white lg:flex lg:flex-col" aria-hidden>
       {/* backdrop: dot grid + two restrained glows on pure black */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.08)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_55%_45%,black_15%,transparent_70%)]" />
-      <div className="pointer-events-none absolute -right-48 -top-48 size-[620px] rounded-full bg-signal/20 blur-[140px]" />
+      <div className="pointer-events-none absolute -right-48 -top-48 size-[620px] rounded-full bg-accent/15 blur-[140px]" />
       <div className="pointer-events-none absolute -bottom-56 left-1/4 size-[480px] rounded-full bg-violet/10 blur-[130px]" />
 
       <div className="relative flex flex-1 flex-col p-12 xl:p-16">
@@ -64,12 +64,12 @@ export function AuthShowcase() {
           </span>
         </div>
 
-        <div className="mx-auto my-auto flex w-full max-w-xl flex-col py-12 2xl:max-w-2xl">
-          <p className="font-mono type-caption uppercase tracking-[0.18em] text-signal-light">
+        <div className="mx-auto my-auto flex w-full max-w-xl flex-col py-8 2xl:max-w-2xl">
+          <p className="font-mono type-caption uppercase tracking-[0.18em] text-accent">
             // react + python · standup → prod
           </p>
-          <h1 className="mt-4 type-h2 leading-[1.05] tracking-[-0.03em]">
-            Ship it. <span className="bg-gradient-to-r from-signal-light to-signal-pale bg-clip-text text-transparent">Track it.</span>
+          <h1 className="display mt-4 text-[60px] leading-[0.95] 2xl:text-[72px]">
+            Ship it. <span className="bg-gradient-to-r from-sun to-accent bg-clip-text pr-2 text-transparent">Track it.</span>
             <br />Skip the status meeting.
           </h1>
           <p className="mt-5 max-w-md type-body2 leading-relaxed text-white/55">
@@ -77,7 +77,7 @@ export function AuthShowcase() {
           </p>
 
           {/* one ticket, two services */}
-          <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             <div className="flex items-center justify-between font-mono type-caption text-white/50">
               <span className="flex items-center gap-2"><GitBranch size={13} /> CMP-14 · payroll-export</span>
               <span className="flex items-center gap-1.5 text-white/70"><Building2 size={12} /> Acme Corp</span>
@@ -114,7 +114,7 @@ export function AuthShowcase() {
               <li className="tb-line flex items-center gap-3 text-white/40" style={{ animationDelay: "2200ms" }}>
                 <span className="tabular-nums">10:06</span>
                 <span>claude: 4 tickets updated</span>
-                <span className="tb-caret inline-block h-3.5 w-[7px] bg-signal-light" />
+                <span className="tb-caret inline-block h-3.5 w-[7px] bg-accent" />
               </li>
             </ul>
           </div>

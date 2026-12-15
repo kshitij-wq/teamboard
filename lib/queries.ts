@@ -163,3 +163,10 @@ export async function issuesForUsers(userIds: number[]) {
 }
 
 export { inArray };
+
+/** Dates (YYYY-MM-DD) this person posted a standup, newest first — for the streak counter. */
+export async function standupDates(userId: number, limit = 60) {
+  const db = await ready();
+  const rows = await db.select({ date: standups.date }).from(standups).where(eq(standups.userId, userId)).orderBy(desc(standups.date)).limit(limit);
+  return rows.map((r) => r.date);
+}

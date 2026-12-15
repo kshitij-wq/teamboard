@@ -38,7 +38,7 @@ export default async function SettingsPage() {
           <div className="card divide-y divide-line-soft">
             {l.projects.map((p) => (
               <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
-                <span className="grid h-6 min-w-10 place-items-center rounded bg-navy px-1.5 type-body4 text-white">{p.key}</span>
+                <span className="grid h-6 min-w-10 place-items-center rounded bg-white/[0.06] font-mono text-ink-2 px-1.5 type-body4 text-white">{p.key}</span>
                 <span className="font-semibold text-ink">{p.name}</span>
                 <span className="truncate type-body3 text-ink-3">{p.description}</span>
               </div>
@@ -96,7 +96,7 @@ export default async function SettingsPage() {
               </span>
             </div>
             <p>After the call, send the transcript to the standup endpoint. Teamboard asks Claude to match each speaker to a teammate and each update to a ticket, then posts standups, moves statuses and environments, and creates tickets for new work.</p>
-            <pre className="overflow-x-auto rounded-lg bg-navy-deep p-4 type-caption tracking-[0.01em] leading-relaxed text-signal-700">{`curl -X POST ${origin}/api/standup \\
+            <pre className="overflow-x-auto rounded-lg bg-black p-4 border border-line type-caption tracking-[0.01em] leading-relaxed text-signal-700">{`curl -X POST ${origin}/api/standup \\
   -H "Authorization: Bearer $TEAMBOARD_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"meetingTitle":"Daily standup","transcript":"<full transcript>"}'`}</pre>

@@ -10,8 +10,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   return (
     <>
-      <h1 className="type-h4 tracking-[-0.01em] text-ink">Sign in</h1>
-      <p className="mb-6 mt-1 text-ink-3">Welcome back. Pick up where standup left off.</p>
+      <h1 className="display text-[44px] text-ink">Sign in</h1>
+      <p className="mb-7 mt-2 text-ink-3">Welcome back. Pick up where standup left off.</p>
       <AuthError code={error} />
       {googleConfigured() && (<><GoogleButton /><OrDivider /></>)}
       <AuthForm

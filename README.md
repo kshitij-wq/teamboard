@@ -72,4 +72,25 @@ Components use only these tokens and type styles, so there are no stray hex valu
 
 Next.js 15 (App Router, server actions) · Tailwind v4 with tokens generated from the CompUp theme · Drizzle + Postgres (Supabase) · `@anthropic-ai/sdk` (Claude Opus 5.5, structured outputs) · dnd-kit.
 
-Keyboard: `C` new ticket · `/` search · `B` board · `S` standup.
+Keyboard: `C` or `⌘K` quick capture · `/` search · `B` board · `S` standup.
+
+## Quick capture
+
+Press `C` (or `⌘K`) anywhere and type one line. The shorthand is highlighted as you type, `Tab` completes names, `⇧↵` creates and keeps the box open for the next one, and `⌘↵` creates and opens the ticket.
+
+```
+fix(api): okta callback @rahul #globex ~dev !high >doing due:fri 3pt -- 500s after the SSO redirect
+```
+
+| Token | Means |
+|---|---|
+| `feat:` `fix:` `chore:` `spike:` `refactor:` | type (conventional-commit prefix) |
+| `@name` / `@me` | assignee |
+| `#client` / `#generic` | client |
+| `~local` `~dev` `~demo` `~prod` | environment |
+| `!urgent` `!high` `!med` `!low` (or `!!!`) | priority |
+| `>todo` `>doing` `>review` `>blocked` `>done` | status |
+| `due:today` `due:tmr` `due:fri` `due:+3d` `due:2026-12-24` | deadline |
+| `3pt` | story points |
+| `/HRX` | project |
+| `-- text` | description |
