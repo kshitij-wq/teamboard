@@ -58,9 +58,13 @@ export function connect(url = databaseUrl()) {
   return postgres(url, {
     // Supabase's transaction pooler (port 6543), which suits serverless, does not support prepared statements.
     prepare: false,
-    max: process.env.VERCEL ? 1 : 5,
-    idle_timeout: 20,
-    connect_timeout: 10,
+    // Serverless instances are paused between requests: drop idle sockets quickly so a resumed instance
+    // never writes to a connection the pooler already closed (that shows up as a hang, not an error).
+    max: process.env.VERCEL ? 3 : 5,
+    idle_timeout: process.env.VERCEL ? 5 : 20,
+    max_lifetime: 60 * 10,
+    connect_timeout: 8,
+    fetch_types: false, // skips a type-lookup round trip on every new connection; we use no custom types
     onnotice: () => {},
   });
 }

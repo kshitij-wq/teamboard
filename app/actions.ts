@@ -14,48 +14,91 @@ import { lookups } from "@/lib/queries";
 import { clients, projects, users } from "@/lib/schema";
 import { aiConfigured, applyStandup, extractStandup, StandupPayload, type ApplyResult } from "@/lib/standup";
 
-export type FormState = { error?: string; ok?: string } | undefined;
+/** `values` echoes what was typed (never passwords) so a failed submit doesn't wipe the form. */
+export type FormState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
 
 /* ---------- auth ---------- */
 
 const SETUP_ERROR = "Teamboard isn’t fully set up yet. Reload the page to see what’s missing.";
 
+/** Fail with a clear message instead of an endless spinner if the database stalls. */
+async function withTimeout<T>(work: Promise<T>, ms = 15000): Promise<T> {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => { t = setTimeout(() => reject(new Error("timeout")), ms); });
+  try {
+    return await Promise.race([work, timeout]);
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function dbErrorMessage(e: unknown) {
+  if (e instanceof Error && e.message === "timeout")
+    return "The database took too long to answer. Please try again in a moment.";
+  return "Couldn’t reach the database. Please try again; if it keeps happening, reload the page to see what’s wrong.";
+}
+
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
-  if (configProblems().length) return { error: SETUP_ERROR };
+  if (configProblems().length) return { error: SETUP_ERROR, values: { email: String(fd.get("email") ?? "") } };
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");
-  const db = await ready();
-  const [u] = await db.select().from(users).where(eq(users.email, email));
-  if (u && !u.passwordHash) return { error: "This account signs in with Google. Use “Continue with Google” above." };
-  if (!u || !u.passwordHash || !(await bcrypt.compare(password, u.passwordHash))) return { error: "That email and password don’t match." };
-  await startSession(u.id);
-  redirect("/");
+  const values = { email };
+  if (!email || !password) return { error: "Enter your email and password.", values };
+  let userId: number;
+  try {
+    const result = await withTimeout((async () => {
+      const db = await ready();
+      const [u] = await db.select({ id: users.id, passwordHash: users.passwordHash }).from(users).where(eq(users.email, email));
+      if (u && !u.passwordHash) return { error: "This account was created with Google sign-in and has no password yet." };
+      if (!u || !u.passwordHash || !(await bcrypt.compare(password, u.passwordHash))) return { error: "That email and password don’t match." };
+      return { id: u.id };
+    })());
+    if ("error" in result) return { error: result.error, values };
+    userId = result.id;
+    await startSession(userId);
+  } catch (e) {
+    console.error("login failed", e);
+    return { error: dbErrorMessage(e), values };
+  }
+  redirect("/"); // outside try: redirect() works by throwing
 }
 
 export async function register(_: FormState, fd: FormData): Promise<FormState> {
-  if (configProblems().length) return { error: SETUP_ERROR };
+  const values = { name: String(fd.get("name") ?? ""), email: String(fd.get("email") ?? ""), title: String(fd.get("title") ?? "") };
+  if (configProblems().length) return { error: SETUP_ERROR, values };
   const parsed = z
     .object({ name: z.string().trim().min(2), email: z.email(), password: z.string().min(8), title: z.string().trim().optional() })
     .safeParse(Object.fromEntries(fd));
-  if (!parsed.success) return { error: "Enter your name, a valid email and a password of 8+ characters." };
+  if (!parsed.success) return { error: "Enter your name, a valid email and a password of 8+ characters.", values };
   const { name, password, title } = parsed.data;
   const email = parsed.data.email.toLowerCase();
-  const db = await ready();
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
   const domain = process.env.ALLOWED_EMAIL_DOMAIN?.toLowerCase();
-  if (n > 0 && !(domain && email.endsWith(`@${domain}`)))
-    return { error: domain ? `Sign-up is limited to @${domain} emails. Ask an admin to add you.` : "Sign-up is closed. Ask an admin to add you from Settings." };
-  const [exists] = await db.select().from(users).where(eq(users.email, email));
-  if (exists) return { error: "There’s already an account for that email." };
-  const [u] = await db
-    .insert(users)
-    .values({ name, email, title: title || null, passwordHash: await bcrypt.hash(password, 10), role: n === 0 ? "admin" : "member", createdAt: now() })
-    .returning();
-  if (n === 0) {
-    const ts = now();
-    await db.insert(projects).values({ key: "CMP", name: "CompUp", description: "Default project", createdAt: ts }).onConflictDoNothing();
+  try {
+    // Hash while the database round trips are in flight.
+    const hashing = bcrypt.hash(password, 10);
+    const result = await withTimeout((async () => {
+      const db = await ready();
+      const [stats] = await db
+        .select({ n: sql<number>`count(*)::int`, taken: sql<boolean>`bool_or(${users.email} = ${email})` })
+        .from(users);
+      const n = stats?.n ?? 0;
+      if (stats?.taken) return { error: "There’s already an account for that email. Sign in instead." };
+      if (n > 0 && !(domain && email.endsWith(`@${domain}`)))
+        return { error: domain ? `Sign-up is limited to @${domain} emails. Ask an admin to add you.` : "Sign-up is closed. Ask an admin to add you from Settings." };
+      const [u] = await db
+        .insert(users)
+        .values({ name, email, title: title || null, passwordHash: await hashing, role: n === 0 ? "admin" : "member", createdAt: now() })
+        .returning({ id: users.id });
+      if (n === 0)
+        await db.insert(projects).values({ key: "CMP", name: "CompUp", description: "Default project", createdAt: now() }).onConflictDoNothing();
+      return { id: u.id };
+    })());
+    if ("error" in result) return { error: result.error, values };
+    await startSession(result.id);
+  } catch (e) {
+    console.error("register failed", e);
+    return { error: dbErrorMessage(e), values };
   }
-  await startSession(u.id);
   redirect("/");
 }
 

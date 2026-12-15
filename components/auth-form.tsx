@@ -22,11 +22,22 @@ export function AuthForm({
             {f.label}
             {f.optional && <span className="font-normal text-ink-4">Optional</span>}
           </span>
-          <input name={f.name} type={f.type ?? "text"} autoComplete={f.autoComplete} placeholder={f.placeholder} required={!f.optional} className="field h-10" />
+          <input
+            name={f.name}
+            type={f.type ?? "text"}
+            autoComplete={f.autoComplete}
+            placeholder={f.placeholder}
+            required={!f.optional}
+            defaultValue={f.type === "password" ? undefined : state?.values?.[f.name]}
+            // re-mount with the echoed value after each submit (React resets forms after an action)
+            key={f.type === "password" ? undefined : `${f.name}:${state?.values?.[f.name] ?? ""}`}
+            autoFocus={f.type === "password" && !!state?.error && !!state?.values?.email}
+            className="field h-10"
+          />
         </label>
       ))}
       {state?.error && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 type-subtitle2 text-bad">{state.error}</p>}
-      <button className="btn-primary h-10 w-full" disabled={pending}>{pending ? "One moment…" : submit}</button>
+      <button className="btn-primary h-10 w-full" disabled={pending}>{pending ? (submit === "Sign in" ? "Signing in…" : "Creating account…") : submit}</button>
       <p className="pt-2 text-center type-body3 text-ink-3">
         {footer.text}{" "}
         <Link href={footer.href} className="font-semibold text-signal hover:text-signal-dark">{footer.link}</Link>
