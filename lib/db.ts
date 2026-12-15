@@ -7,6 +7,9 @@ import { databaseUrl, DatabaseUnavailable } from "./config";
 export const SCHEMA_VERSION = "2";
 
 export const DDL = `
+-- One implicit transaction: give up quickly instead of queueing behind a stuck lock forever.
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '30s';
 CREATE SCHEMA IF NOT EXISTS teamboard;
 CREATE TABLE IF NOT EXISTS teamboard.users (
   id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
@@ -65,6 +68,7 @@ export function connect(url = databaseUrl()) {
     max_lifetime: 60 * 10,
     connect_timeout: 8,
     fetch_types: false, // skips a type-lookup round trip on every new connection; we use no custom types
+    connection: { application_name: "teamboard" }, // shows up in pg_stat_activity, so stuck sessions are easy to find
     onnotice: () => {},
   });
 }
