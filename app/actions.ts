@@ -75,13 +75,17 @@ export async function register(_: FormState, fd: FormData): Promise<FormState> {
   const domain = process.env.ALLOWED_EMAIL_DOMAIN?.toLowerCase();
   try {
     // Hash while the database round trips are in flight.
-    const hashing = bcrypt.hash(password, 10);
+    const t0 = Date.now();
+    const lap = (step: string) => console.log(`[register] ${step} +${Date.now() - t0}ms`);
+    const hashing = bcrypt.hash(password, 10).then((h) => (lap("password hashed"), h));
     const result = await withTimeout((async () => {
       const db = await ready();
+      lap("db ready");
       const [stats] = await db
         .select({ n: sql<number>`count(*)::int`, taken: sql<boolean>`bool_or(${users.email} = ${email})` })
         .from(users);
       const n = stats?.n ?? 0;
+      lap("checked existing users");
       if (stats?.taken) return { error: "There’s already an account for that email. Sign in instead." };
       if (n > 0 && !(domain && email.endsWith(`@${domain}`)))
         return { error: domain ? `Sign-up is limited to @${domain} emails. Ask an admin to add you.` : "Sign-up is closed. Ask an admin to add you from Settings." };
@@ -89,12 +93,14 @@ export async function register(_: FormState, fd: FormData): Promise<FormState> {
         .insert(users)
         .values({ name, email, title: title || null, passwordHash: await hashing, role: n === 0 ? "admin" : "member", createdAt: now() })
         .returning({ id: users.id });
+      lap("user inserted");
       if (n === 0)
         await db.insert(projects).values({ key: "CMP", name: "CompUp", description: "Default project", createdAt: now() }).onConflictDoNothing();
       return { id: u.id };
     })());
     if ("error" in result) return { error: result.error, values };
     await startSession(result.id);
+    lap(`done (vercel region ${process.env.VERCEL_REGION ?? "local"})`);
   } catch (e) {
     console.error("register failed", e);
     return { error: dbErrorMessage(e), values };
